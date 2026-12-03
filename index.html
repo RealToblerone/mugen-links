@@ -8,11 +8,12 @@
     * { box-sizing: border-box; }
     body {
       font-family: system-ui, sans-serif;
-      max-width: 1200px;
+      max-width: 1400px;
       margin: 0 auto;
       padding: 20px;
       background: #0d0d0d;
       color: #e0e0e0;
+      min-height: 100vh;
     }
     h1 { color: #fff; margin-bottom: 10px; }
     .subtitle { color: #888; margin-bottom: 30px; }
@@ -21,6 +22,7 @@
       gap: 10px;
       margin-bottom: 20px;
       flex-wrap: wrap;
+      align-items: center;
     }
     button {
       padding: 10px 20px;
@@ -35,6 +37,12 @@
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.primary { background: #0066cc; border-color: #0066cc; }
     button.primary:hover { background: #0055aa; }
+    button.secondary { background: #2a2a4e; border-color: #444; }
+    button.success { background: #004400; border-color: #00aa00; }
+    button.success:hover { background: #005500; }
+    button.danger { background: #440000; border-color: #aa0000; }
+    button.danger:hover { background: #550000; }
+    button:focus-visible { outline: 2px solid #00aaff; outline-offset: 2px; }
     .stats {
       display: flex;
       gap: 20px;
@@ -69,6 +77,7 @@
       top: 0;
     }
     tr:hover { background: #1a1a2e; }
+    tr.cycled { background: #1a2a1a; }
     .url-cell {
       font-family: monospace;
       font-size: 13px;
@@ -128,6 +137,135 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     .hidden { display: none !important; }
+
+    /* New cycling controls */
+    .cycle-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 15px;
+      background: #1a1a2e;
+      border: 1px solid #333;
+      border-radius: 8px;
+    }
+    .cycle-btn {
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .cycle-btn.large {
+      padding: 16px 32px;
+      font-size: 16px;
+    }
+    .cycle-info {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      color: #aaa;
+      font-size: 13px;
+    }
+    .cycle-info span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cycle-info .highlight { color: #00aaff; font-weight: 600; }
+
+    .settings-panel {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 15px;
+      background: #1a1a2e;
+      border: 1px solid #333;
+      border-radius: 8px;
+    }
+    .setting-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .setting-group label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #ccc;
+    }
+    .setting-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #0066cc;
+      cursor: pointer;
+    }
+    .setting-group select {
+      padding: 8px 12px;
+      background: #0d0d0d;
+      border: 1px solid #333;
+      color: #e0e0e0;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .setting-group select:focus { outline: 2px solid #00aaff; outline-offset: 1px; }
+
+    .bulk-open-btn {
+      background: #440044;
+      border-color: #aa00aa;
+    }
+    .bulk-open-btn:hover { background: #550055; }
+
+    .current-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: #004400;
+      border: 1px solid #00aa00;
+      border-radius: 20px;
+      font-weight: 600;
+      color: #00ff00;
+    }
+    .current-indicator .pulse {
+      width: 10px;
+      height: 10px;
+      background: #00ff00;
+      border-radius: 50%;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .keyboard-hint {
+      font-size: 11px;
+      color: #666;
+      margin-top: 10px;
+      padding: 8px;
+      background: #111;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+    .keyboard-hint kbd {
+      background: #222;
+      border: 1px solid #333;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: #00aaff;
+    }
+
+    .cycle-active-row {
+      animation: rowHighlight 0.5s ease-out;
+    }
+    @keyframes rowHighlight {
+      0% { background: #004400; }
+      100% { background: #1a2a1a; }
+    }
   </style>
 </head>
 <body>
@@ -152,6 +290,55 @@
     <div class="stat" id="statBlocked">Blocked: 0</div>
   </div>
 
+  <!-- Settings Panel -->
+  <div class="settings-panel">
+    <div class="setting-group">
+      <label>
+        <input type="checkbox" id="settingCycleMode" checked>
+        Cycle Mode (push opened to bottom)
+      </label>
+    </div>
+    <div class="setting-group">
+      <label>
+        <input type="checkbox" id="settingOnlyOk" checked>
+        Only Cycle OK Links
+      </label>
+    </div>
+    <div class="setting-group">
+      <label>
+        <input type="checkbox" id="settingAutoTest">
+        Auto-test on Load
+      </label>
+    </div>
+    <div class="setting-group">
+      <label>Order:</label>
+      <select id="settingOrder">
+        <option value="original">Original Order</option>
+        <option value="status">By Status (OK first)</option>
+        <option value="domain">By Domain</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Cycle Controls -->
+  <div class="cycle-controls">
+    <button id="btnCycleNext" class="cycle-btn large primary" disabled>
+      <span class="spinner hidden" id="cycleSpinner"></span>
+      <span id="cycleBtnText">Open Next Link</span>
+    </button>
+    <button id="btnOpenAllOk" class="cycle-btn bulk-open-btn" disabled>Open All OK Links</button>
+    <button id="btnResetCycle" class="cycle-btn secondary" disabled>Reset Cycle Order</button>
+    <button id="btnShuffleCycle" class="cycle-btn secondary" disabled>Shuffle Cycle Order</button>
+
+    <div class="cycle-info">
+      <span>Current: <span class="highlight" id="currentIndex">-</span> / <span class="highlight" id="totalCycleable">-</span></span>
+      <span>Next: <span class="highlight" id="nextUrl">-</span></span>
+      <span id="currentIndicator" class="hidden current-indicator">
+        <span class="pulse"></span> Cycling Active
+      </span>
+    </div>
+  </div>
+
   <div class="filter-buttons">
     <button class="filter-btn active" data-filter="all">All</button>
     <button class="filter-btn" data-filter="ok">OK</button>
@@ -172,6 +359,14 @@
     </thead>
     <tbody id="resultsBody"></tbody>
   </table>
+
+  <div class="keyboard-hint">
+    <kbd>Space</kbd> / <kbd>Enter</kbd> - Open Next Link &nbsp;|&nbsp;
+    <kbd>Shift+Space</kbd> - Open All OK &nbsp;|&nbsp;
+    <kbd>R</kbd> - Reset Cycle &nbsp;|&nbsp;
+    <kbd>S</kbd> - Shuffle &nbsp;|&nbsp;
+    <kbd>T</kbd> - Test All
+  </div>
 
   <script>
 const urls = [
@@ -223,18 +418,106 @@ const urls = [
 let results = [];
 let isTesting = false;
 let currentIndex = 0;
+let cycleOrder = []; // Indices of URLs in cycling order
 
 const $ = (id) => document.getElementById(id);
 const tbody = $('resultsBody');
 
+// Settings
+let settings = {
+  cycleMode: true,
+  onlyOk: true,
+  autoTest: false,
+  order: 'original'
+};
+
+// Load settings from localStorage
+function loadSettings() {
+  const saved = localStorage.getItem('mugen-test-settings');
+  if (saved) {
+    try { settings = { ...settings, ...JSON.parse(saved) }; } catch {}
+  }
+  // Apply to UI
+  $('settingCycleMode').checked = settings.cycleMode;
+  $('settingOnlyOk').checked = settings.onlyOk;
+  $('settingAutoTest').checked = settings.autoTest;
+  $('settingOrder').value = settings.order;
+}
+
+function saveSettings() {
+  settings.cycleMode = $('settingCycleMode').checked;
+  settings.onlyOk = $('settingOnlyOk').checked;
+  settings.autoTest = $('settingAutoTest').checked;
+  settings.order = $('settingOrder').value;
+  localStorage.setItem('mugen-test-settings', JSON.stringify(settings));
+  rebuildCycleOrder();
+  renderTable();
+  updateCycleUI();
+}
+
+// Build the cycling order based on settings
+function rebuildCycleOrder() {
+  let indices = urls.map((_, i) => i);
+
+  // Apply ordering
+  switch (settings.order) {
+    case 'status':
+      indices.sort((a, b) => {
+        const sa = results[a]?.status || 'pending';
+        const sb = results[b]?.status || 'pending';
+        const order = { ok: 0, pending: 1, blocked: 2, fail: 3 };
+        return (order[sa] || 99) - (order[sb] || 99);
+      });
+      break;
+    case 'domain':
+      indices.sort((a, b) => {
+        try {
+          const da = new URL(urls[a]).hostname;
+          const db = new URL(urls[b]).hostname;
+          return da.localeCompare(db);
+        } catch { return 0; }
+      });
+      break;
+    default:
+      // original order - keep as is
+      break;
+  }
+
+  // Filter if only OK
+  if (settings.onlyOk) {
+    indices = indices.filter(i => results[i]?.status === 'ok');
+  }
+
+  cycleOrder = indices;
+
+  // Clamp currentIndex
+  if (currentIndex >= cycleOrder.length && cycleOrder.length > 0) {
+    currentIndex = 0;
+  }
+}
+
 function renderTable() {
   const filter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
   tbody.innerHTML = '';
-  results.forEach((r, i) => {
+
+  // Determine display order
+  let displayIndices = cycleOrder.length > 0 && settings.cycleMode ? cycleOrder : urls.map((_, i) => i);
+
+  displayIndices.forEach((urlIdx, displayIdx) => {
+    const r = results[urlIdx];
+    if (!r) return;
     if (filter !== 'all' && r.status !== filter) return;
+
     const tr = document.createElement('tr');
+    if (settings.cycleMode && cycleOrder.length > 0 && displayIdx === currentIndex && cycleOrder[currentIndex] === urlIdx) {
+      tr.classList.add('cycled', 'cycle-active-row');
+    }
+
+    const originalNum = urlIdx + 1;
+    const displayNum = displayIdx + 1;
+
     tr.innerHTML = `
-      <td>${i + 1}</td>
+      <td>${displayNum}${settings.cycleMode && cycleOrder.length > 0 ? ` <span style="color:#666;font-size:11px">(#${originalNum})</span>` : ''}</td>
       <td class="url-cell"><a href="${r.url}" target="_blank" rel="noopener">${r.url}</a></td>
       <td><span class="status ${r.status}">${r.status.toUpperCase()}</span></td>
       <td class="details">${r.details || ''}</td>
@@ -243,6 +526,7 @@ function renderTable() {
     tbody.appendChild(tr);
   });
   updateStats();
+  updateCycleUI();
 }
 
 function updateStats() {
@@ -261,6 +545,40 @@ function updateStats() {
   $('btnTestFailed').disabled = (fail + blocked) === 0;
 }
 
+function updateCycleUI() {
+  const cycleable = cycleOrder.length;
+  const hasResults = results.length > 0;
+  const hasCycleable = cycleable > 0;
+
+  $('btnCycleNext').disabled = !hasCycleable;
+  $('btnOpenAllOk').disabled = results.filter(r => r.status === 'ok').length === 0;
+  $('btnResetCycle').disabled = !hasCycleable;
+  $('btnShuffleCycle').disabled = !hasCycleable;
+
+  if (hasCycleable) {
+    $('currentIndex').textContent = currentIndex + 1;
+    $('totalCycleable').textContent = cycleable;
+
+    const nextIdx = cycleOrder[currentIndex];
+    const nextUrl = urls[nextIdx];
+    try {
+      const hostname = new URL(nextUrl).hostname;
+      $('nextUrl').textContent = hostname;
+    } catch {
+      $('nextUrl').textContent = nextUrl;
+    }
+
+    $('currentIndicator').classList.remove('hidden');
+  } else {
+    $('currentIndex').textContent = '-';
+    $('totalCycleable').textContent = '-';
+    $('nextUrl').textContent = '-';
+    $('currentIndicator').classList.add('hidden');
+  }
+
+  $('cycleBtnText').textContent = settings.cycleMode ? 'Open Next Link' : 'Open Current Link';
+}
+
 function getStatusFromError(err) {
   const msg = err?.message || '';
   if (msg.includes('403') || msg.includes('Forbidden') || msg.includes('AccessDenied')) return 'blocked';
@@ -272,9 +590,8 @@ function getStatusFromError(err) {
 async function testUrl(url, index) {
   const start = performance.now();
   try {
-    // Try HEAD first (faster, no body)
     let res = await fetch(url, { method: 'HEAD', mode: 'cors', cache: 'no-cache' });
-    if (res.ok || res.status === 405) { // 405 = HEAD not allowed, try GET
+    if (res.ok || res.status === 405) {
       if (res.status === 405) {
         res = await fetch(url, { method: 'GET', mode: 'cors', cache: 'no-cache' });
       }
@@ -313,6 +630,66 @@ async function runTests(urlsToTest) {
   isTesting = false;
   $('btnTestAll').disabled = false;
   updateStats();
+  updateCycleUI();
+}
+
+// Cycle Functions
+function openNextLink() {
+  if (cycleOrder.length === 0) return;
+
+  const urlIdx = cycleOrder[currentIndex];
+  const url = urls[urlIdx];
+
+  // Open in new tab
+  window.open(url, '_blank', 'noopener,noreferrer');
+
+  // Cycle: push current to bottom if cycle mode enabled
+  if (settings.cycleMode) {
+    cycleOrder.push(cycleOrder.splice(currentIndex, 1)[0]);
+    // currentIndex stays the same (now points to next item)
+    if (currentIndex >= cycleOrder.length) currentIndex = 0;
+  } else {
+    // Just move to next
+    currentIndex = (currentIndex + 1) % cycleOrder.length;
+  }
+
+  renderTable();
+  updateCycleUI();
+
+  // Scroll to current row
+  const rows = tbody.querySelectorAll('tr');
+  if (rows[currentIndex]) {
+    rows[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function openAllOkLinks() {
+  const okIndices = results
+    .map((r, i) => r.status === 'ok' ? i : -1)
+    .filter(i => i !== -1);
+
+  okIndices.forEach((idx, i) => {
+    // Stagger openings slightly to avoid popup blocker
+    setTimeout(() => window.open(urls[idx], '_blank', 'noopener,noreferrer'), i * 100);
+  });
+}
+
+function resetCycleOrder() {
+  currentIndex = 0;
+  rebuildCycleOrder();
+  renderTable();
+  updateCycleUI();
+}
+
+function shuffleCycleOrder() {
+  // Fisher-Yates shuffle
+  for (let i = cycleOrder.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cycleOrder[i], cycleOrder[j]] = [cycleOrder[j], cycleOrder[i]];
+  }
+  currentIndex = 0;
+  renderTable();
+  updateCycleUI();
 }
 
 function initTable() {
@@ -324,17 +701,40 @@ function initTable() {
     tbody.appendChild(tr);
   });
   updateStats();
+  rebuildCycleOrder();
+  updateCycleUI();
 }
 
+// Event Listeners
 $('btnTestAll').onclick = () => runTests(urls);
 $('btnTestPending').onclick = () => runTests(urls.filter((_, i) => results[i]?.status === 'pending'));
 $('btnTestFailed').onclick = () => runTests(urls.filter((_, i) => results[i]?.status === 'fail' || results[i]?.status === 'blocked'));
-$('btnClear').onclick = () => { results = []; initTable(); };
+$('btnClear').onclick = () => {
+  results = [];
+  currentIndex = 0;
+  initTable();
+};
 $('btnExport').onclick = () => {
   const data = results.map(r => `${r.url}\t${r.status}\t${r.details}\t${r.time}`).join('\n');
   navigator.clipboard.writeText(`URL\tStatus\tDetails\tTime\n${data}`).then(() => alert('Copied to clipboard!'));
 };
 
+$('btnCycleNext').onclick = openNextLink;
+$('btnOpenAllOk').onclick = openAllOkLinks;
+$('btnResetCycle').onclick = resetCycleOrder;
+$('btnShuffleCycle').onclick = shuffleCycleOrder;
+
+// Settings listeners
+['settingCycleMode', 'settingOnlyOk', 'settingAutoTest', 'settingOrder'].forEach(id => {
+  const el = $(id);
+  if (el.tagName === 'SELECT') {
+    el.onchange = saveSettings;
+  } else {
+    el.onchange = saveSettings;
+  }
+});
+
+// Filter buttons
 document.querySelectorAll('.filter-btn').forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -343,7 +743,35 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
   };
 });
 
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  // Ignore if typing in input
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+  if (e.code === 'Space' || e.code === 'Enter') {
+    e.preventDefault();
+    if (e.shiftKey) {
+      openAllOkLinks();
+    } else {
+      openNextLink();
+    }
+  } else if (e.code === 'KeyR') {
+    resetCycleOrder();
+  } else if (e.code === 'KeyS') {
+    shuffleCycleOrder();
+  } else if (e.code === 'KeyT') {
+    if (!isTesting) runTests(urls);
+  }
+});
+
+// Initialize
+loadSettings();
 initTable();
+
+// Auto-test if enabled
+if (settings.autoTest) {
+  setTimeout(() => runTests(urls), 500);
+}
   </script>
 </body>
 </html>
