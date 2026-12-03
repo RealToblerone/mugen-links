@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mugen Links Test</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #0d0d0d;
+      color: #e0e0e0;
+    }
+    h1 { color: #fff; margin-bottom: 10px; }
+    .subtitle { color: #888; margin-bottom: 30px; }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 10px 20px;
+      background: #1a1a2e;
+      border: 1px solid #333;
+      color: #e0e0e0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    button:hover { background: #2a2a4e; border-color: #555; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary { background: #0066cc; border-color: #0066cc; }
+    button.primary:hover { background: #0055aa; }
+    .stats {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .stat {
+      padding: 10px 16px;
+      background: #1a1a2e;
+      border: 1px solid #333;
+      border-radius: 6px;
+      font-family: monospace;
+    }
+    .stat.ok { border-color: #00aa00; }
+    .stat.fail { border-color: #aa0000; }
+    .stat.pending { border-color: #aa8800; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #222;
+    }
+    th {
+      background: #1a1a2e;
+      color: #aaa;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+    tr:hover { background: #1a1a2e; }
+    .url-cell {
+      font-family: monospace;
+      font-size: 13px;
+      max-width: 400px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .url-cell a { color: #00aaff; text-decoration: none; }
+    .url-cell a:hover { text-decoration: underline; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status.ok { background: #003300; color: #00ff00; border: 1px solid #00aa00; }
+    .status.fail { background: #330000; color: #ff4444; border: 1px solid #aa0000; }
+    .status.pending { background: #332200; color: #ffaa00; border: 1px solid #aa8800; }
+    .status.blocked { background: #330033; color: #ff44ff; border: 1px solid #aa00aa; }
+    .details { font-size: 11px; color: #888; font-family: monospace; }
+    .progress-bar {
+      height: 4px;
+      background: #222;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0066cc, #00aaff);
+      width: 0%;
+      transition: width 0.1s;
+    }
+    .filter-buttons {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    .filter-btn.active { background: #0066cc; border-color: #0066cc; }
+    .spinner {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid #333;
+      border-top-color: #00aaff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <h1>Mugen Links Test</h1>
+  <p class="subtitle">Testing S3/CloudFront URLs for accessibility</p>
+
+  <div class="controls">
+    <button id="btnTestAll" class="primary">Test All Links</button>
+    <button id="btnTestPending" disabled>Test Pending</button>
+    <button id="btnTestFailed" disabled>Test Failed</button>
+    <button id="btnClear">Clear Results</button>
+    <button id="btnExport">Export Results</button>
+  </div>
+
+  <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+
+  <div class="stats">
+    <div class="stat" id="statTotal">Total: 0</div>
+    <div class="stat ok" id="statOk">OK: 0</div>
+    <div class="stat fail" id="statFail">Failed: 0</div>
+    <div class="stat pending" id="statPending">Pending: 0</div>
+    <div class="stat" id="statBlocked">Blocked: 0</div>
+  </div>
+
+  <div class="filter-buttons">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="ok">OK</button>
+    <button class="filter-btn" data-filter="fail">Failed</button>
+    <button class="filter-btn" data-filter="blocked">Blocked</button>
+    <button class="filter-btn" data-filter="pending">Pending</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>URL</th>
+        <th>Status</th>
+        <th>Details</th>
+        <th>Time</th>
+      </tr>
+    </thead>
+    <tbody id="resultsBody"></tbody>
+  </table>
+
+  <script>
+const urls = [
+  // First batch
+  "https://subaruclass.s3.amazonaws.com/index.html",
+  "https://echidnaclass.s3.amazonaws.com/index.html",
+  "https://petraclass.s3.amazonaws.com/index.html",
+  "https://cruschclass.s3.amazonaws.com/index.html",
+  "https://garfielclass.s3.amazonaws.com/index.html",
+  "https://anastasiaclass.s3.amazonaws.com/index.html",
+  "https://fredericaclass.s3.amazonaws.com/index.html",
+  "https://wilhelmclass.s3.amazonaws.com/index.html",
+  "https://priscillaclass.s3.amazonaws.com/index.html",
+  "https://juliusclass.s3.amazonaws.com/index.html",
+  "https://emiliaclass.s3.amazonaws.com/index.html",
+  "https://remclass.s3.amazonaws.com/index.html",
+  "https://beatriceclass.s3.amazonaws.com/index.html",
+  "https://reinhardclass.s3.amazonaws.com/index.html",
+  "https://roswaalclass.s3.amazonaws.com/index.html",
+  "https://meiliclass.s3.amazonaws.com/index.html",
+  "https://satellaclass.s3.amazonaws.com/index.html",
+  "https://minervaclass.s3.amazonaws.com/index.html",
+  "https://typhonclass.s3.amazonaws.com/index.html",
+  "https://daphneclass.s3.amazonaws.com/index.html",
+  "https://sekhmetclass.s3.amazonaws.com/index.html",
+  "https://theresiaclass.s3.amazonaws.com/index.html",
+  "https://flugelclass.s3.amazonaws.com/index.html",
+  "https://volcanicaclass.s3.amazonaws.com/index.html",
+  "https://aldebaranclass.s3.amazonaws.com/index.html",
+  "https://halibelclass.s3.amazonaws.com/index.html",
+  "https://clindclass.s3.amazonaws.com/index.html",
+  "https://ricardoclass.s3.amazonaws.com/index.html",
+  "https://d3q3l5wf7ldohy.cloudfront.net/",
+  "https://d2xrh68ud4bb3q.cloudfront.net/",
+  "https://d269xpq1fibjxx.cloudfront.net/",
+  "https://d2ktw7ip1fxgj1.cloudfront.net/",
+  // Second batch
+  "https://gojoclass.s3.amazonaws.com/index.html",
+  "https://yujiclass.s3.amazonaws.com/index.html",
+  "https://megumiclass.s3.amazonaws.com/index.html",
+  "https://nobaraclass.s3.amazonaws.com/index.html",
+  "https://sukunaclass.s3.amazonaws.com/index.html",
+  "https://nanamiclass.s3.amazonaws.com/index.htm",
+  "https://tojiclass.s3.amazonaws.com/index.html",
+  "https://getoclass.s3.amazonaws.com/index.html",
+  "https://yutaclass.s3.amazonaws.com/index.html",
+];
+
+let results = [];
+let isTesting = false;
+let currentIndex = 0;
+
+const $ = (id) => document.getElementById(id);
+const tbody = $('resultsBody');
+
+function renderTable() {
+  const filter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+  tbody.innerHTML = '';
+  results.forEach((r, i) => {
+    if (filter !== 'all' && r.status !== filter) return;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i + 1}</td>
+      <td class="url-cell"><a href="${r.url}" target="_blank" rel="noopener">${r.url}</a></td>
+      <td><span class="status ${r.status}">${r.status.toUpperCase()}</span></td>
+      <td class="details">${r.details || ''}</td>
+      <td class="details">${r.time || ''}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  updateStats();
+}
+
+function updateStats() {
+  const total = results.length;
+  const ok = results.filter(r => r.status === 'ok').length;
+  const fail = results.filter(r => r.status === 'fail').length;
+  const blocked = results.filter(r => r.status === 'blocked').length;
+  const pending = results.filter(r => r.status === 'pending').length;
+  $('statTotal').textContent = `Total: ${total}`;
+  $('statOk').textContent = `OK: ${ok}`;
+  $('statFail').textContent = `Failed: ${fail}`;
+  $('statBlocked').textContent = `Blocked: ${blocked}`;
+  $('statPending').textContent = `Pending: ${pending}`;
+  $('progressFill').style.width = total ? `${(total / urls.length) * 100}%` : '0%';
+  $('btnTestPending').disabled = pending === 0;
+  $('btnTestFailed').disabled = (fail + blocked) === 0;
+}
+
+function getStatusFromError(err) {
+  const msg = err?.message || '';
+  if (msg.includes('403') || msg.includes('Forbidden') || msg.includes('AccessDenied')) return 'blocked';
+  if (msg.includes('404') || msg.includes('Not Found')) return 'fail';
+  if (msg.includes('Failed to fetch') || msg.includes('network') || msg.includes('CORS')) return 'blocked';
+  return 'fail';
+}
+
+async function testUrl(url, index) {
+  const start = performance.now();
+  try {
+    // Try HEAD first (faster, no body)
+    let res = await fetch(url, { method: 'HEAD', mode: 'cors', cache: 'no-cache' });
+    if (res.ok || res.status === 405) { // 405 = HEAD not allowed, try GET
+      if (res.status === 405) {
+        res = await fetch(url, { method: 'GET', mode: 'cors', cache: 'no-cache' });
+      }
+      if (res.ok) return { status: 'ok', details: `${res.status} ${res.statusText}`, time: `${(performance.now() - start).toFixed(0)}ms` };
+      return { status: 'fail', details: `${res.status} ${res.statusText}`, time: `${(performance.now() - start).toFixed(0)}ms` };
+    }
+    if (res.status === 403 || res.status === 401) return { status: 'blocked', details: `${res.status} Forbidden`, time: `${(performance.now() - start).toFixed(0)}ms` };
+    return { status: 'fail', details: `${res.status} ${res.statusText}`, time: `${(performance.now() - start).toFixed(0)}ms` };
+  } catch (err) {
+    return { status: getStatusFromError(err), details: err.message, time: `${(performance.now() - start).toFixed(0)}ms` };
+  }
+}
+
+async function runTests(urlsToTest) {
+  if (isTesting) return;
+  isTesting = true;
+  $('btnTestAll').disabled = true;
+  $('btnTestPending').disabled = true;
+  $('btnTestFailed').disabled = true;
+
+  for (const url of urlsToTest) {
+    if (!isTesting) break;
+    const idx = urls.indexOf(url);
+    const existing = results[idx];
+    if (existing) {
+      existing.status = 'pending';
+      existing.details = 'Testing...';
+      existing.time = '';
+      renderTable();
+    }
+    const result = await testUrl(url, idx);
+    results[idx] = { url, ...result, index: idx };
+    renderTable();
+  }
+
+  isTesting = false;
+  $('btnTestAll').disabled = false;
+  updateStats();
+}
+
+function initTable() {
+  tbody.innerHTML = '';
+  urls.forEach((url, i) => {
+    results[i] = { url, status: 'pending', details: 'Not tested', time: '' };
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td class="url-cell"><a href="${url}" target="_blank" rel="noopener">${url}</a></td><td><span class="status pending">PENDING</span></td><td class="details">Not tested</td><td></td>`;
+    tbody.appendChild(tr);
+  });
+  updateStats();
+}
+
+$('btnTestAll').onclick = () => runTests(urls);
+$('btnTestPending').onclick = () => runTests(urls.filter((_, i) => results[i]?.status === 'pending'));
+$('btnTestFailed').onclick = () => runTests(urls.filter((_, i) => results[i]?.status === 'fail' || results[i]?.status === 'blocked'));
+$('btnClear').onclick = () => { results = []; initTable(); };
+$('btnExport').onclick = () => {
+  const data = results.map(r => `${r.url}\t${r.status}\t${r.details}\t${r.time}`).join('\n');
+  navigator.clipboard.writeText(`URL\tStatus\tDetails\tTime\n${data}`).then(() => alert('Copied to clipboard!'));
+};
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTable();
+  };
+});
+
+initTable();
+  </script>
+</body>
+</html>
