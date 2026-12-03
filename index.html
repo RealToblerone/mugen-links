@@ -1,777 +1,394 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mugen Links Test</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, sans-serif;
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 20px;
-      background: #0d0d0d;
-      color: #e0e0e0;
-      min-height: 100vh;
-    }
-    h1 { color: #fff; margin-bottom: 10px; }
-    .subtitle { color: #888; margin-bottom: 30px; }
-    .controls {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    button {
-      padding: 10px 20px;
-      background: #1a1a2e;
-      border: 1px solid #333;
-      color: #e0e0e0;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    button:hover { background: #2a2a4e; border-color: #555; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.primary { background: #0066cc; border-color: #0066cc; }
-    button.primary:hover { background: #0055aa; }
-    button.secondary { background: #2a2a4e; border-color: #444; }
-    button.success { background: #004400; border-color: #00aa00; }
-    button.success:hover { background: #005500; }
-    button.danger { background: #440000; border-color: #aa0000; }
-    button.danger:hover { background: #550000; }
-    button:focus-visible { outline: 2px solid #00aaff; outline-offset: 2px; }
-    .stats {
-      display: flex;
-      gap: 20px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-    }
-    .stat {
-      padding: 10px 16px;
-      background: #1a1a2e;
-      border: 1px solid #333;
-      border-radius: 6px;
-      font-family: monospace;
-    }
-    .stat.ok { border-color: #00aa00; }
-    .stat.fail { border-color: #aa0000; }
-    .stat.pending { border-color: #aa8800; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-    }
-    th, td {
-      padding: 10px 12px;
-      text-align: left;
-      border-bottom: 1px solid #222;
-    }
-    th {
-      background: #1a1a2e;
-      color: #aaa;
-      font-weight: 600;
-      position: sticky;
-      top: 0;
-    }
-    tr:hover { background: #1a1a2e; }
-    tr.cycled { background: #1a2a1a; }
-    .url-cell {
-      font-family: monospace;
-      font-size: 13px;
-      max-width: 400px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .url-cell a { color: #00aaff; text-decoration: none; }
-    .url-cell a:hover { text-decoration: underline; }
-    .status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .status.ok { background: #003300; color: #00ff00; border: 1px solid #00aa00; }
-    .status.fail { background: #330000; color: #ff4444; border: 1px solid #aa0000; }
-    .status.pending { background: #332200; color: #ffaa00; border: 1px solid #aa8800; }
-    .status.blocked { background: #330033; color: #ff44ff; border: 1px solid #aa00aa; }
-    .details { font-size: 11px; color: #888; font-family: monospace; }
-    .progress-bar {
-      height: 4px;
-      background: #222;
-      border-radius: 2px;
-      overflow: hidden;
-      margin-bottom: 20px;
-    }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #0066cc, #00aaff);
-      width: 0%;
-      transition: width 0.1s;
-    }
-    .filter-buttons {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 15px;
-      flex-wrap: wrap;
-    }
-    .filter-btn {
-      padding: 6px 12px;
-      font-size: 12px;
-    }
-    .filter-btn.active { background: #0066cc; border-color: #0066cc; }
-    .spinner {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border: 2px solid #333;
-      border-top-color: #00aaff;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .hidden { display: none !important; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mugen ∞ — Link Portal</title>
+<style>
+  :root{
+    --bg:#0a0b10; --panel:#12141f; --panel2:#171a29; --border:#262a3d;
+    --text:#e6e8f0; --muted:#8a90a8; --accent:#7c5cff; --accent2:#00d4ff;
+    --ok:#22d37a; --fail:#ff4d5e; --blocked:#ff9f43; --pending:#ffd93d;
+    --shadow:0 8px 40px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(124,92,255,.18), transparent 60%),
+      radial-gradient(1000px 500px at 90% 0%, rgba(0,212,255,.12), transparent 55%),
+      var(--bg);
+    color:var(--text); min-height:100vh; padding:28px 20px 80px; max-width:1280px; margin:0 auto;
+  }
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  h1{font-size:clamp(26px,4vw,40px);margin:0 0 4px;letter-spacing:-.5px;
+     background:linear-gradient(90deg,#fff,#b7a8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);margin:0 0 22px;font-size:14px}
+  .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;
+     background:rgba(124,92,255,.15);color:#b7a8ff;border:1px solid rgba(124,92,255,.35);margin-left:8px;vertical-align:middle}
 
-    /* New cycling controls */
-    .cycle-controls {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-      align-items: center;
-      padding: 15px;
-      background: #1a1a2e;
-      border: 1px solid #333;
-      border-radius: 8px;
-    }
-    .cycle-btn {
-      padding: 12px 24px;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    .cycle-btn.large {
-      padding: 16px 32px;
-      font-size: 16px;
-    }
-    .cycle-info {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-      color: #aaa;
-      font-size: 13px;
-    }
-    .cycle-info span {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .cycle-info .highlight { color: #00aaff; font-weight: 600; }
+  /* HERO RANDOM */
+  .hero{
+    position:relative;text-align:center;padding:38px 24px 32px;margin-bottom:24px;
+    background:linear-gradient(160deg,rgba(124,92,255,.16),rgba(0,212,255,.06));
+    border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;
+  }
+  .hero::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(124,92,255,.25),transparent 70%);pointer-events:none}
+  .random-btn{
+    position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:14px;
+    font-size:clamp(20px,3vw,28px);font-weight:800;letter-spacing:.5px;color:#fff;cursor:pointer;
+    padding:22px 52px;border:none;border-radius:16px;
+    background:linear-gradient(135deg,#7c5cff,#00d4ff);
+    box-shadow:0 10px 30px rgba(124,92,255,.45),0 0 0 1px rgba(255,255,255,.08) inset;
+    transition:transform .12s ease, box-shadow .12s ease, filter .12s;
+    user-select:none;
+  }
+  .random-btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 16px 44px rgba(124,92,255,.6);filter:brightness(1.08)}
+  .random-btn:active{transform:translateY(0) scale(.98)}
+  .random-btn .dice{font-size:1.1em;display:inline-block;transition:transform .5s}
+  .random-btn.spin .dice{transform:rotate(360deg)}
+  .hero-sub{position:relative;z-index:1;color:var(--muted);font-size:13px;margin-top:16px}
+  .hero-count{position:relative;z-index:1;color:#fff;font-weight:700;font-size:15px;margin-top:6px}
+  .hero-count span{color:var(--accent2)}
 
-    .settings-panel {
-      display: flex;
-      gap: 15px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-      align-items: center;
-      padding: 15px;
-      background: #1a1a2e;
-      border: 1px solid #333;
-      border-radius: 8px;
-    }
-    .setting-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .setting-group label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      font-size: 13px;
-      color: #ccc;
-    }
-    .setting-group input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: #0066cc;
-      cursor: pointer;
-    }
-    .setting-group select {
-      padding: 8px 12px;
-      background: #0d0d0d;
-      border: 1px solid #333;
-      color: #e0e0e0;
-      border-radius: 4px;
-      font-size: 13px;
-    }
-    .setting-group select:focus { outline: 2px solid #00aaff; outline-offset: 1px; }
+  /* STATS */
+  .stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+  .stat{flex:1;min-width:120px;padding:14px 16px;background:var(--panel);border:1px solid var(--border);
+        border-radius:12px;font-family:ui-monospace,monospace}
+  .stat .n{font-size:22px;font-weight:800;display:block;line-height:1.1}
+  .stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .stat.ok .n{color:var(--ok)} .stat.fail .n{color:var(--fail)}
+  .stat.blocked .n{color:var(--blocked)} .stat.pending .n{color:var(--pending)}
 
-    .bulk-open-btn {
-      background: #440044;
-      border-color: #aa00aa;
-    }
-    .bulk-open-btn:hover { background: #550055; }
+  /* CONTROLS */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  button{font-family:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--border);
+    background:var(--panel2);color:var(--text);padding:9px 16px;font-size:13px;font-weight:600;
+    transition:all .15s}
+  button:hover{background:#20253a;border-color:#3a4060}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.primary{background:linear-gradient(135deg,#7c5cff,#5b3fd6);border-color:transparent;color:#fff}
+  button.good{background:rgba(34,211,122,.15);border-color:rgba(34,211,122,.4);color:var(--ok)}
+  button.warn{background:rgba(255,159,67,.12);border-color:rgba(255,159,67,.4);color:var(--blocked)}
+  button:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
 
-    .current-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      background: #004400;
-      border: 1px solid #00aa00;
-      border-radius: 20px;
-      font-weight: 600;
-      color: #00ff00;
-    }
-    .current-indicator .pulse {
-      width: 10px;
-      height: 10px;
-      background: #00ff00;
-      border-radius: 50%;
-      animation: pulse 1.5s ease-in-out infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.8); }
-    }
+  .search{flex:1;min-width:200px;padding:10px 14px;background:var(--panel);border:1px solid var(--border);
+    border-radius:9px;color:var(--text);font-size:13px;font-family:inherit}
+  .search:focus{outline:2px solid var(--accent);border-color:var(--accent)}
 
-    .keyboard-hint {
-      font-size: 11px;
-      color: #666;
-      margin-top: 10px;
-      padding: 8px;
-      background: #111;
-      border-radius: 4px;
-      font-family: monospace;
-    }
-    .keyboard-hint kbd {
-      background: #222;
-      border: 1px solid #333;
-      padding: 2px 6px;
-      border-radius: 3px;
-      color: #00aaff;
-    }
+  .progress{height:5px;background:#1a1d2b;border-radius:3px;overflow:hidden;margin-bottom:20px}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
 
-    .cycle-active-row {
-      animation: rowHighlight 0.5s ease-out;
-    }
-    @keyframes rowHighlight {
-      0% { background: #004400; }
-      100% { background: #1a2a1a; }
-    }
-  </style>
+  /* CHIPS */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .chip{padding:6px 13px;font-size:12px;font-weight:600;border-radius:20px;cursor:pointer;
+    background:var(--panel);border:1px solid var(--border);color:var(--muted);transition:all .15s;user-select:none}
+  .chip:hover{color:var(--text);border-color:#3a4060}
+  .chip.active{background:rgba(124,92,255,.2);border-color:var(--accent);color:#cabfff}
+  .chip .c{opacity:.6;font-weight:400;margin-left:4px}
+
+  /* TABLE */
+  .tablewrap{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--panel)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid #1c1f2e}
+  th{background:#0f111b;color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;
+     letter-spacing:.6px;position:sticky;top:0;z-index:2}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#151827}
+  tbody tr.active-row{background:rgba(124,92,255,.1);box-shadow:inset 3px 0 0 var(--accent)}
+  .idx{color:var(--muted);font-family:ui-monospace,monospace;font-size:12px;width:44px}
+  .host{font-family:ui-monospace,monospace;font-size:12.5px;word-break:break-all}
+  .cat{font-size:11px;padding:2px 8px;border-radius:5px;background:rgba(0,212,255,.1);
+       color:#7fe7ff;border:1px solid rgba(0,212,255,.25);white-space:nowrap}
+  .status{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;
+    font-size:11px;font-weight:800;letter-spacing:.3px}
+  .status.ok{background:rgba(34,211,122,.14);color:var(--ok)}
+  .status.fail{background:rgba(255,77,94,.14);color:var(--fail)}
+  .status.blocked{background:rgba(255,159,67,.14);color:var(--blocked)}
+  .status.pending{background:rgba(255,217,61,.12);color:var(--pending)}
+  .dim{color:var(--muted);font-size:11px;font-family:ui-monospace,monospace}
+  .open-mini{padding:4px 10px;font-size:11px}
+
+  .empty{padding:60px 20px;text-align:center;color:var(--muted)}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(120px);
+    background:#1b1f30;border:1px solid var(--accent);color:#fff;padding:12px 22px;border-radius:12px;
+    font-size:13px;font-weight:600;box-shadow:var(--shadow);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:50;max-width:90vw}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast b{color:var(--accent2)}
+
+  .hint{font-size:11px;color:#565b74;margin-top:16px;font-family:ui-monospace,monospace;line-height:1.8}
+  .hint kbd{background:#1a1d2b;border:1px solid #2a2e42;padding:2px 7px;border-radius:4px;color:var(--accent2)}
+  @media(max-width:640px){
+    .random-btn{padding:18px 30px;width:100%}
+    th:nth-child(5),td:nth-child(5){display:none}
+    .stat{min-width:100px}
+  }
+</style>
 </head>
 <body>
-  <h1>Mugen Links Test</h1>
-  <p class="subtitle">Testing S3/CloudFront URLs for accessibility</p>
+  <header>
+    <h1>Mugen ∞ <span class="badge" id="topCount">0 links</span></h1>
+    <p class="sub">One button. 540 mirrors. Random jump into the multiverse — or filter, test &amp; cycle your way through.</p>
+  </header>
 
-  <div class="controls">
-    <button id="btnTestAll" class="primary">Test All Links</button>
-    <button id="btnTestPending" disabled>Test Pending</button>
-    <button id="btnTestFailed" disabled>Test Failed</button>
-    <button id="btnClear">Clear Results</button>
-    <button id="btnExport">Export Results</button>
-  </div>
-
-  <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+  <section class="hero">
+    <button class="random-btn" id="btnRandom">
+      <span class="dice">🎲</span> Random Link
+    </button>
+    <div class="hero-count" id="heroResult">Ready — hit the button</div>
+    <div class="hero-sub">Opens in a new tab · never repeats the same host twice in a row</div>
+  </section>
 
   <div class="stats">
-    <div class="stat" id="statTotal">Total: 0</div>
-    <div class="stat ok" id="statOk">OK: 0</div>
-    <div class="stat fail" id="statFail">Failed: 0</div>
-    <div class="stat pending" id="statPending">Pending: 0</div>
-    <div class="stat" id="statBlocked">Blocked: 0</div>
+    <div class="stat"><span class="n" id="sTotal">0</span><span class="l">Total</span></div>
+    <div class="stat ok"><span class="n" id="sOk">0</span><span class="l">OK</span></div>
+    <div class="stat fail"><span class="n" id="sFail">0</span><span class="l">Failed</span></div>
+    <div class="stat blocked"><span class="n" id="sBlocked">0</span><span class="l">Blocked</span></div>
+    <div class="stat pending"><span class="n" id="sPending">0</span><span class="l">Untested</span></div>
   </div>
 
-  <!-- Settings Panel -->
-  <div class="settings-panel">
-    <div class="setting-group">
-      <label>
-        <input type="checkbox" id="settingCycleMode" checked>
-        Cycle Mode (push opened to bottom)
-      </label>
-    </div>
-    <div class="setting-group">
-      <label>
-        <input type="checkbox" id="settingOnlyOk" checked>
-        Only Cycle OK Links
-      </label>
-    </div>
-    <div class="setting-group">
-      <label>
-        <input type="checkbox" id="settingAutoTest">
-        Auto-test on Load
-      </label>
-    </div>
-    <div class="setting-group">
-      <label>Order:</label>
-      <select id="settingOrder">
-        <option value="original">Original Order</option>
-        <option value="status">By Status (OK first)</option>
-        <option value="domain">By Domain</option>
-      </select>
-    </div>
+  <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="toolbar">
+    <input class="search" id="search" type="text" placeholder="🔍 Filter by hostname, domain or category…">
+    <button class="primary" id="btnCycle">Open Next (cycle)</button>
+    <button class="good" id="btnOpenOk" disabled>Open All OK</button>
+    <button id="btnTestAll">Test All</button>
+    <button id="btnTestPending" disabled>Test Untested</button>
+    <button id="btnTestFailed" disabled>Retest Failed</button>
+    <button id="btnClear">Reset</button>
   </div>
 
-  <!-- Cycle Controls -->
-  <div class="cycle-controls">
-    <button id="btnCycleNext" class="cycle-btn large primary" disabled>
-      <span class="spinner hidden" id="cycleSpinner"></span>
-      <span id="cycleBtnText">Open Next Link</span>
-    </button>
-    <button id="btnOpenAllOk" class="cycle-btn bulk-open-btn" disabled>Open All OK Links</button>
-    <button id="btnResetCycle" class="cycle-btn secondary" disabled>Reset Cycle Order</button>
-    <button id="btnShuffleCycle" class="cycle-btn secondary" disabled>Shuffle Cycle Order</button>
+  <div class="chips" id="chips"></div>
 
-    <div class="cycle-info">
-      <span>Current: <span class="highlight" id="currentIndex">-</span> / <span class="highlight" id="totalCycleable">-</span></span>
-      <span>Next: <span class="highlight" id="nextUrl">-</span></span>
-      <span id="currentIndicator" class="hidden current-indicator">
-        <span class="pulse"></span> Cycling Active
-      </span>
-    </div>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Host / URL</th><th>Category</th><th>Status</th><th>Detail</th><th>Time</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="empty" style="display:none">No links match your filter.</div>
   </div>
 
-  <div class="filter-buttons">
-    <button class="filter-btn active" data-filter="all">All</button>
-    <button class="filter-btn" data-filter="ok">OK</button>
-    <button class="filter-btn" data-filter="fail">Failed</button>
-    <button class="filter-btn" data-filter="blocked">Blocked</button>
-    <button class="filter-btn" data-filter="pending">Pending</button>
+  <div class="hint">
+    <kbd>Space</kbd> Random &nbsp; <kbd>Enter</kbd> Open next &nbsp; <kbd>Shift</kbd>+<kbd>Space</kbd> Open all OK &nbsp;
+    <kbd>T</kbd> Test all &nbsp; <kbd>S</kbd> Shuffle &nbsp; <kbd>/</kbd> Search
   </div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>URL</th>
-        <th>Status</th>
-        <th>Details</th>
-        <th>Time</th>
-      </tr>
-    </thead>
-    <tbody id="resultsBody"></tbody>
-  </table>
+  <div class="toast" id="toast"></div>
 
-  <div class="keyboard-hint">
-    <kbd>Space</kbd> / <kbd>Enter</kbd> - Open Next Link &nbsp;|&nbsp;
-    <kbd>Shift+Space</kbd> - Open All OK &nbsp;|&nbsp;
-    <kbd>R</kbd> - Reset Cycle &nbsp;|&nbsp;
-    <kbd>S</kbd> - Shuffle &nbsp;|&nbsp;
-    <kbd>T</kbd> - Test All
-  </div>
-
-  <script>
-const urls = [
-  // First batch
-  "https://subaruclass.s3.amazonaws.com/index.html",
-  "https://echidnaclass.s3.amazonaws.com/index.html",
-  "https://petraclass.s3.amazonaws.com/index.html",
-  "https://cruschclass.s3.amazonaws.com/index.html",
-  "https://garfielclass.s3.amazonaws.com/index.html",
-  "https://anastasiaclass.s3.amazonaws.com/index.html",
-  "https://fredericaclass.s3.amazonaws.com/index.html",
-  "https://wilhelmclass.s3.amazonaws.com/index.html",
-  "https://priscillaclass.s3.amazonaws.com/index.html",
-  "https://juliusclass.s3.amazonaws.com/index.html",
-  "https://emiliaclass.s3.amazonaws.com/index.html",
-  "https://remclass.s3.amazonaws.com/index.html",
-  "https://beatriceclass.s3.amazonaws.com/index.html",
-  "https://reinhardclass.s3.amazonaws.com/index.html",
-  "https://roswaalclass.s3.amazonaws.com/index.html",
-  "https://meiliclass.s3.amazonaws.com/index.html",
-  "https://satellaclass.s3.amazonaws.com/index.html",
-  "https://minervaclass.s3.amazonaws.com/index.html",
-  "https://typhonclass.s3.amazonaws.com/index.html",
-  "https://daphneclass.s3.amazonaws.com/index.html",
-  "https://sekhmetclass.s3.amazonaws.com/index.html",
-  "https://theresiaclass.s3.amazonaws.com/index.html",
-  "https://flugelclass.s3.amazonaws.com/index.html",
-  "https://volcanicaclass.s3.amazonaws.com/index.html",
-  "https://aldebaranclass.s3.amazonaws.com/index.html",
-  "https://halibelclass.s3.amazonaws.com/index.html",
-  "https://clindclass.s3.amazonaws.com/index.html",
-  "https://ricardoclass.s3.amazonaws.com/index.html",
-  "https://d3q3l5wf7ldohy.cloudfront.net/",
-  "https://d2xrh68ud4bb3q.cloudfront.net/",
-  "https://d269xpq1fibjxx.cloudfront.net/",
-  "https://d2ktw7ip1fxgj1.cloudfront.net/",
-  // Second batch
-  "https://gojoclass.s3.amazonaws.com/index.html",
-  "https://yujiclass.s3.amazonaws.com/index.html",
-  "https://megumiclass.s3.amazonaws.com/index.html",
-  "https://nobaraclass.s3.amazonaws.com/index.html",
-  "https://sukunaclass.s3.amazonaws.com/index.html",
-  "https://nanamiclass.s3.amazonaws.com/index.htm",
-  "https://tojiclass.s3.amazonaws.com/index.html",
-  "https://getoclass.s3.amazonaws.com/index.html",
-  "https://yutaclass.s3.amazonaws.com/index.html",
-];
-
-let results = [];
-let isTesting = false;
-let currentIndex = 0;
-let cycleOrder = []; // Indices of URLs in cycling order
+<script>
+const CATEGORIES = {"aristotle":["http://learning.literature.geometry.classroom.math.prostitutki-msk.eu","http://teacher.programming.engineering.math.geography.sampka.com","http://seminar.library.science.chemistry.campus.jakarta.st","http://english.algebra.teacher.vocabulary.homework.forwardersoft.com","http://science.programming.student.lecture.grammar.bingo-list.com","http://algebra.programming.library.geography.grammar.tobuk.com.au","http://geography.student.project.vocabulary.chemistry.prostitutki-lyubercy.com","http://student.calculus.geography.teacher.grammar.iswellhung.com","http://reading.grammar.geography.teacher.english.unclecid.com","http://lecture.algebra.teacher.english.programming.immobilia.ca","http://engineering.physics.science.vocabulary.geography.prabalt.com.np","http://programming.geometry.writing.literature.algebra.raff-itconsulting.com","http://student.studying.art.english.science.creativelighting.co.za","http://classroom.grammar.literature.learning.english.dutz.ro","http://programming.math.geography.classroom.science.mikifilm.sk","http://teacher.algebra.math.geometry.lecture.hughjcatalano.com","http://drama.campus.project.grammar.biology.engepack.com.br","http://assignment.campus.student.writing.seminar.realcharger.com","http://history.literature.library.programming.chemistry.lightsportaviators.com","http://project.studying.seminar.classroom.science.diale.nom.za","http://science.reading.assignment.history.library.mzkid.com.br","http://english.assignment.physics.engineering.library.ypcnepal.org.np","http://lecture.chemistry.grammar.engineering.geometry.phantomlancer.xyz","http://lecture.campus.music.reading.science.creographix.at","http://writing.science.art.engineering.library.77com.ru","http://science.calculus.campus.library.biology.africargo.net","http://classroom.library.project.learning.drama.dd-it.at","http://learning.classroom.studying.seminar.campus.ukiericoncretecongress.com","http://literature.grammar.learning.campus.programming.visitplayeat.com","http://calculus.studying.science.reading.geography.hyvernion.com"],"blocksi_ai":["http://writing.classroom.seminar.computer.reading.veriwa.nl","http://homework.assignment.learning.science.vocabulary.smartcasa.cl","http://seminar.teacher.technology.engineering.literature.dm-sch09.org.ru","http://english.seminar.library.music.history.seriousdispute.com","http://library.computer.classroom.campus.literature.pranishbhandari.com.np","http://art.teacher.writing.chemistry.engineering.dingostick.com","http://teacher.seminar.grammar.vocabulary.history.muvcomercial.com.ar","http://campus.student.history.assignment.seminar.redtek.nl","http://grammar.math.student.vocabulary.geography.travella.com.ar","http://math.engineering.art.vocabulary.drama.dylanlom.com","http://biology.student.calculus.lecture.literature.dslrday.ro","http://history.geometry.physics.student.engineering.animalesenfu.ga","http://geography.calculus.grammar.library.technology.dd0c.com","http://music.history.grammar.campus.vocabulary.corporacionayg.cl","http://engineering.computer.technology.writing.studying.md-cc.org","http://chemistry.music.technology.geography.calculus.ks11.ru","http://art.math.technology.physics.classroom.refresh-lan.net","http://history.homework.reading.writing.engineering.themysterysolvers.com","http://grammar.technology.seminar.computer.calculus.siessen.be","http://algebra.music.literature.math.english.vell.me","http://biology.history.calculus.geometry.drama.oocode.com","http://campus.homework.library.drama.calculus.publicmain.com","http://classroom.art.learning.drama.student.gryk.de","http://music.engineering.physics.library.geography.shredsnow.com","http://project.technology.assignment.learning.history.michaelgough.net","http://classroom.library.writing.student.lecture.malakta.fi","http://homework.classroom.studying.lecture.campus.corea.is","http://reading.student.music.campus.learning.johnreoli.com","http://drama.art.english.chemistry.music.lavalelectrique.ca","http://math.technology.programming.reading.physics.leslie.com.au"],"blocksi":["http://library.math.computer.classroom.drama.rampantplatypus.com","http://english.biology.history.geometry.math.dus.li","http://library.programming.reading.science.learning.paulinga.com","http://homework.literature.chemistry.lecture.math.green0nion.us","http://computer.music.literature.learning.drama.custompolis.com","http://assignment.algebra.programming.history.drama.erfid.com.ar","http://technology.math.studying.learning.campus.radarvision.co.za","http://literature.seminar.english.lecture.library.argentinavision2020.com","http://learning.english.literature.geography.seminar.promesamax.com.ar","http://music.english.seminar.project.teacher.alojamientovalleverde.cl","http://calculus.geometry.teacher.chemistry.engineering.goldmanconsulting.com.au","http://math.geography.literature.engineering.art.lemarbecomputers.com","http://seminar.biology.student.engineering.vocabulary.dkrsec.cl","http://assignment.teacher.computer.engineering.reading.marcluethi.ch","http://engineering.teacher.classroom.homework.learning.der-fuehrer.info","http://assignment.programming.lecture.reading.english.mcnett.net","http://project.campus.music.physics.geometry.real58.ru","http://math.geometry.seminar.music.campus.ithera.com.ar","http://calculus.assignment.seminar.physics.math.climaref.cl","http://classroom.geography.drama.computer.teacher.maryfloo.cl","http://lecture.literature.chemistry.technology.reading.psrcorp.net","http://assignment.computer.literature.grammar.programming.krewedegroove.com","http://writing.english.art.reading.algebra.parquedelanoviolencia.ar","http://student.geography.campus.vocabulary.science.macao.org","http://learning.vocabulary.programming.seminar.geometry.vcaptains.com","http://homework.writing.lecture.science.learning.keilty.ar","http://technology.student.biology.engineering.algebra.totally-wild.com","http://vocabulary.student.seminar.biology.learning.purplefolder.com.np","http://biology.grammar.music.assignment.drama.loscantarostemuco.cl","http://classroom.seminar.biology.vocabulary.history.spazioinnovazioni.com"],"cisco":["http://classroom.library.history.music.teacher.siempqr.com","http://physics.chemistry.technology.project.geometry.arneson.name","http://english.homework.campus.algebra.classroom.punitaquirollers.cl","http://writing.history.student.science.classroom.416group.org","http://studying.teacher.english.art.student.mr-rixa.fi","http://math.geometry.homework.algebra.grammar.fayknowles.com","http://studying.physics.calculus.english.lecture.wland.ro","http://classroom.lecture.learning.algebra.project.lxqb.pt","http://algebra.library.assignment.geometry.history.adrenalin-backpackers-hostel.ch","http://math.grammar.calculus.history.science.asunim.com.tr","http://science.campus.music.geometry.history.thongthaitextile.com","http://studying.vocabulary.geometry.computer.math.ashpool.net","http://algebra.writing.physics.math.science.lilianaorsi.com.ar","http://computer.lecture.literature.learning.calculus.freshmilk.co.za","http://project.literature.student.teacher.drama.oss-concept.ch","http://computer.writing.student.engineering.classroom.meadowlarkimprovements.com","http://teacher.lecture.algebra.art.homework.gestionwillart.com","http://grammar.science.assignment.technology.chemistry.exact.ar","http://seminar.reading.geography.history.calculus.dentaltex.ru","http://lecture.geography.student.history.learning.vraptor.com.br","http://studying.calculus.reading.vocabulary.seminar.axiomait.pro","http://geometry.music.art.library.science.jarnjak.com","http://programming.drama.engineering.reading.homework.soportemdq.com.ar","http://calculus.campus.homework.physics.drama.juncotic.com","http://chemistry.music.history.seminar.student.galfione.com.ar","http://assignment.studying.writing.art.literature.tokiotechnologies.com","http://grammar.vocabulary.writing.project.literature.felixrotaru.com","http://grammar.library.physics.science.project.entirelyorange.com","http://art.music.chemistry.biology.english.pys.com.ve","http://computer.programming.calculus.geometry.literature.fibraopticainternacional.com"],"contentkeeper":["http://art.writing.project.grammar.geometry.fsuiom.org.np","http://geometry.programming.learning.reading.teacher.tokeslaszlo.ro","http://geography.math.drama.project.seminar.antez.com.my","http://engineering.library.project.algebra.calculus.mmega.net","http://art.learning.geography.biology.science.isale.hk","http://homework.learning.drama.library.classroom.booths.au","http://calculus.biology.seminar.chemistry.homework.dm-sch09.org.ru","http://math.assignment.classroom.learning.project.graphicon.ru","http://seminar.technology.student.computer.english.bak.si","http://writing.learning.computer.music.geography.wduvel.co.za","http://algebra.reading.project.homework.student.iqdc.net","http://seminar.history.engineering.library.physics.schnyder-markierungen.ch","http://campus.programming.teacher.literature.geography.aspirelactation.com.au","http://learning.seminar.chemistry.lecture.library.scyo.org.au","http://homework.library.science.programming.student.ionet.com.ar","http://campus.teacher.drama.homework.learning.gomet.ro","http://reading.library.engineering.grammar.seminar.physician24x7.com","http://geometry.lecture.history.writing.classroom.candiaalternativa.info","http://programming.reading.engineering.math.history.inode.pp.ru","http://grammar.art.algebra.math.library.bensmeai.com","http://homework.physics.drama.geography.vocabulary.liceojuanpabloduarte.cl","http://art.lecture.computer.geography.teacher.vpnconnect.co.za","http://math.student.algebra.art.calculus.calvin.li","http://project.computer.history.drama.engineering.wechchile.cl","http://student.technology.lecture.chemistry.computer.physon.org.np","http://assignment.grammar.seminar.student.music.swiftbl.org","http://classroom.literature.engineering.computer.teacher.creatingsmiles.ca","http://project.music.library.geometry.physics.twinslist.com","http://library.biology.reading.computer.studying.bitlynx.com","http://classroom.algebra.technology.programming.science.sangerman-fruits.com"],"dnsfilter":["http://math.algebra.computer.physics.writing.szekelylo.eu","http://literature.chemistry.library.technology.reading.easyeaves.com.au","http://vocabulary.assignment.student.project.calculus.northernbytes.de","http://library.chemistry.english.reading.project.srinst.my","http://library.computer.programming.biology.art.fuyo.tw","http://teacher.science.writing.drama.biology.webalizer.org","http://project.vocabulary.assignment.geography.homework.michaelvhk.com","http://studying.assignment.library.grammar.history.seguromedis.com","http://geometry.chemistry.lecture.technology.music.3cnet.tw","http://computer.geography.english.classroom.art.ontrakinc.com","http://writing.engineering.programming.technology.computer.man-insa.com","http://learning.biology.library.music.geometry.ubernerden.com","http://reading.computer.literature.technology.vocabulary.linkcp.cl","http://science.library.math.english.student.corporateadworld.com","http://assignment.calculus.english.programming.grammar.pm-techsolution.pl","http://physics.learning.campus.classroom.engineering.comonsa.ec","http://english.homework.project.lecture.science.timberridgefarm.net","http://computer.programming.algebra.studying.writing.coldfire.org","http://biology.history.calculus.homework.drama.gejudo.org","http://homework.literature.history.calculus.learning.michaeljbauer.com","http://programming.english.project.teacher.homework.begreenhome.be","http://seminar.classroom.learning.writing.calculus.svmblocker.com","http://project.studying.history.geometry.physics.amagastudio.eu","http://vocabulary.english.programming.student.geography.ssh.id.lv","http://geometry.geography.physics.art.music.concordiasae.ca","http://programming.technology.vocabulary.computer.literature.matribhumimf.com.np","http://learning.technology.art.physics.homework.markcole.net","http://calculus.engineering.teacher.technology.chemistry.novelday.com","http://geography.homework.engineering.calculus.math.damanpost.com","http://music.drama.learning.lecture.grammar.wildyellowstone.org"],"fortiguard":["http://student.engineering.programming.physics.campus.venrl.com","http://physics.geography.lecture.learning.vocabulary.vcoach.com.br","http://english.vocabulary.calculus.lecture.homework.vdomsushi.ru","http://biology.chemistry.project.vocabulary.drama.verstallious.com","http://writing.geometry.physics.library.drama.verbavatz.org","http://classroom.algebra.campus.studying.math.videoteka.xyz","http://homework.drama.geometry.algebra.biology.vcoach.com.br","http://assignment.chemistry.programming.learning.computer.vivafmiasi.ro","http://biology.student.writing.learning.music.yagyaprasad.com.np","http://literature.learning.writing.library.engineering.vidalinux.org","http://seminar.grammar.programming.literature.biology.katspencer.us","http://writing.engineering.computer.classroom.calculus.retrolegends.com","http://engineering.math.biology.writing.geometry.estudiosintegrales.com.ar","http://technology.english.homework.reading.physics.retrolegends.com","http://science.lecture.learning.chemistry.student.siamect.com","http://math.physics.geography.art.engineering.ricotta.co.uk","http://lecture.physics.campus.vocabulary.engineering.katspencer.us","http://homework.studying.learning.literature.seminar.absalt.com","http://history.computer.student.grammar.art.estudiosintegrales.com.ar","http://grammar.student.campus.history.programming.retrolegends.com","http://teacher.learning.grammar.homework.lecture.absalt.com","http://learning.math.physics.literature.reading.katspencer.us","http://algebra.music.studying.learning.technology.ricotta.co.uk","http://algebra.classroom.math.literature.physics.siamect.com","http://classroom.music.geography.biology.learning.estudiosintegrales.com.ar","http://programming.library.geometry.engineering.history.absalt.com","http://literature.classroom.history.math.algebra.katspencer.us","http://geography.lecture.computer.algebra.technology.siamect.com","http://assignment.computer.calculus.library.geometry.ricotta.co.uk","http://student.calculus.studying.math.physics.retrolegends.com","http://chemistry.homework.history.drama.library.estudiosintegrales.com.ar","http://classroom.geography.calculus.student.homework.absalt.com","http://technology.reading.studying.classroom.calculus.katspencer.us","http://computer.math.algebra.science.physics.siamect.com","http://drama.history.art.studying.science.ricotta.co.uk","http://engineering.grammar.assignment.chemistry.english.retrolegends.com","http://learning.chemistry.studying.student.geometry.absalt.com","http://reading.computer.algebra.studying.history.estudiosintegrales.com.ar","http://chemistry.calculus.campus.reading.project.siamect.com","http://reading.seminar.math.learning.grammar.ricotta.co.uk"],"gaggle":["http://literature.science.student.programming.geography.vinagresantos.eu","http://studying.learning.computer.literature.seminar.aedifice.net","http://science.biology.campus.library.teacher.randomfuckingshitidontcareabout.com","http://grammar.engineering.chemistry.programming.drama.londonwhiteeagles.com","http://art.computer.learning.english.classroom.sisepe.com.ar","http://grammar.homework.programming.science.engineering.cavnicar.eu","http://homework.chemistry.algebra.seminar.music.calhounfamily.us","http://programming.algebra.assignment.computer.writing.el-sombra.com.ar","http://science.english.learning.classroom.teacher.bleuvanille.com","http://english.chemistry.grammar.studying.seminar.ksideks.com","http://english.physics.biology.math.art.tectonica.cl","http://music.project.technology.assignment.biology.familjenwidegren.se","http://physics.chemistry.writing.computer.calculus.lindhesidan.se","http://assignment.literature.writing.physics.drama.itsupportessentials.com","http://geography.lecture.classroom.homework.art.gorichev.com","http://learning.seminar.programming.engineering.history.horzdev.net","http://physics.chemistry.computer.classroom.english.tectonica.cl","http://drama.classroom.grammar.student.writing.familjenwidegren.se","http://teacher.literature.classroom.engineering.music.lindhesidan.se","http://chemistry.technology.assignment.literature.student.horzdev.net","http://biology.grammar.project.studying.classroom.itsupportessentials.com","http://music.drama.technology.science.student.gorichev.com","http://geometry.teacher.campus.literature.physics.lindhesidan.se","http://studying.writing.reading.grammar.geometry.tectonica.cl","http://technology.history.student.calculus.science.familjenwidegren.se","http://studying.writing.campus.seminar.geography.itsupportessentials.com","http://homework.algebra.biology.campus.geography.gorichev.com","http://grammar.history.classroom.lecture.homework.tectonica.cl","http://grammar.history.classroom.reading.library.gorichev.com","http://lecture.algebra.learning.chemistry.literature.familjenwidegren.se","http://reading.art.geography.assignment.programming.horzdev.net","http://algebra.library.vocabulary.lecture.chemistry.itsupportessentials.com","http://campus.calculus.assignment.lecture.geography.lindhesidan.se","http://student.classroom.calculus.art.science.tectonica.cl","http://algebra.biology.technology.seminar.reading.familjenwidegren.se","http://student.calculus.library.computer.learning.gorichev.com","http://english.literature.engineering.campus.calculus.itsupportessentials.com","http://math.geometry.teacher.studying.project.horzdev.net","http://calculus.studying.music.computer.engineering.lindhesidan.se","http://computer.campus.project.lecture.engineering.horzdev.net"],"goguardian":["http://studying.teacher.calculus.student.english.indiancoins.com","http://drama.assignment.reading.computer.biology.barellagirl.com","http://vocabulary.classroom.biology.lecture.math.thenookfactory.com","http://english.algebra.biology.geometry.homework.offgamer.com.my","http://history.math.geometry.english.teacher.babypos.hk","http://drama.learning.science.vocabulary.lecture.lastarria.cl","http://math.art.technology.drama.assignment.babypos.hk","http://english.project.teacher.chemistry.classroom.edgarskitespot.co.za","http://chemistry.vocabulary.homework.art.seminar.nothingbox.rocks","http://math.studying.writing.assignment.music.aletiatours.com","http://science.teacher.assignment.physics.homework.shatrughansingh.com.np","http://library.literature.geometry.student.project.mwbread.com","http://biology.engineering.classroom.homework.learning.tozsugianto.com","http://computer.project.technology.assignment.studying.mendozafutura.ar","http://algebra.english.technology.calculus.physics.turner-bianca.pt","http://geography.vocabulary.calculus.computer.engineering.majatanzt.ch","http://assignment.seminar.learning.biology.algebra.shatrughansingh.com.np","http://engineering.library.physics.grammar.history.mwbread.com","http://classroom.vocabulary.geography.engineering.studying.tozsugianto.com","http://computer.seminar.project.teacher.homework.majatanzt.ch","http://classroom.homework.geography.reading.math.turner-bianca.pt","http://vocabulary.art.reading.music.biology.mendozafutura.ar","http://computer.math.music.studying.writing.shatrughansingh.com.np","http://technology.programming.literature.grammar.biology.tozsugianto.com","http://chemistry.math.computer.grammar.classroom.mwbread.com","http://technology.grammar.homework.english.geography.majatanzt.ch","http://drama.geography.algebra.art.vocabulary.mendozafutura.ar","http://writing.english.classroom.studying.engineering.turner-bianca.pt","http://homework.learning.history.library.physics.majatanzt.ch","http://geography.math.engineering.computer.literature.mwbread.com","http://physics.learning.classroom.math.project.tozsugianto.com","http://learning.library.drama.english.programming.shatrughansingh.com.np","http://vocabulary.literature.drama.science.art.mendozafutura.ar","http://geometry.classroom.writing.grammar.science.turner-bianca.pt","http://drama.algebra.library.assignment.chemistry.majatanzt.ch","http://technology.science.classroom.vocabulary.assignment.mwbread.com","http://library.teacher.music.history.homework.tozsugianto.com","http://engineering.reading.assignment.vocabulary.learning.shatrughansingh.com.np","http://programming.algebra.classroom.drama.calculus.mendozafutura.ar","http://computer.learning.seminar.algebra.campus.turner-bianca.pt"],"iboss":["http://algebra.music.vocabulary.reading.computer.zhuhailong.de","http://chemistry.student.history.programming.computer.tait.com.ar","http://campus.computer.technology.engineering.physics.jhanssen.org","http://art.learning.geography.chemistry.engineering.paulbirch.se","http://classroom.literature.seminar.math.writing.samerin.com","http://classroom.math.library.literature.geography.turtlesoft.net","http://music.chemistry.lecture.seminar.literature.encoregrouppr.com","http://student.physics.drama.chemistry.geography.whereandhow.cl","http://engineering.classroom.learning.writing.reading.xstonesurfaces.com","http://music.physics.student.technology.computer.omisinaloa.org","http://biology.homework.lecture.calculus.technology.bassettsystems.net","http://engineering.technology.seminar.science.library.grgarjun.com.np","http://lecture.music.physics.seminar.art.shalgan.io","http://geometry.lecture.technology.project.science.craigsho.me","http://library.student.geometry.technology.campus.riteshp.com.np","http://chemistry.homework.project.physics.technology.net-2-sms.com","http://music.project.assignment.art.physics.bassettsystems.net","http://history.studying.algebra.engineering.computer.grgarjun.com.np","http://campus.teacher.geometry.programming.writing.shalgan.io","http://chemistry.seminar.lecture.engineering.music.craigsho.me","http://reading.literature.vocabulary.chemistry.project.riteshp.com.np","http://library.geography.math.physics.algebra.net-2-sms.com","http://programming.project.geometry.art.geography.grgarjun.com.np","http://engineering.drama.library.science.writing.bassettsystems.net","http://algebra.campus.writing.literature.studying.shalgan.io","http://teacher.library.drama.geometry.lecture.riteshp.com.np","http://grammar.geometry.computer.studying.chemistry.craigsho.me","http://literature.teacher.reading.calculus.classroom.net-2-sms.com","http://art.english.grammar.algebra.drama.bassettsystems.net","http://biology.drama.calculus.seminar.chemistry.riteshp.com.np","http://grammar.chemistry.student.lecture.project.shalgan.io","http://lecture.grammar.library.history.biology.grgarjun.com.np","http://student.learning.history.computer.engineering.craigsho.me","http://art.seminar.geometry.calculus.history.net-2-sms.com","http://writing.programming.studying.science.reading.bassettsystems.net","http://programming.vocabulary.chemistry.music.literature.riteshp.com.np","http://history.classroom.chemistry.english.campus.shalgan.io","http://lecture.english.drama.classroom.chemistry.grgarjun.com.np","http://engineering.student.programming.writing.learning.net-2-sms.com","http://geography.computer.programming.project.campus.craigsho.me"],"lightspeed":["http://art.grammar.literature.geometry.lecture.eltallerdelaratita.com","http://art.drama.chemistry.seminar.engineering.asunim.com.tr","http://biology.engineering.vocabulary.student.technology.uralstalker.ru","http://teacher.lecture.vocabulary.project.homework.liktin.hk","http://physics.teacher.engineering.calculus.music.npoleninetz.ru","http://math.technology.library.literature.classroom.shedevr.org.ru","http://english.assignment.art.physics.programming.energy-save.ro","http://science.student.assignment.chemistry.lecture.installgentoo.com","http://drama.science.teacher.grammar.project.albrightscycling.com","http://geometry.studying.assignment.biology.seminar.incatel.cl"],"linewize":["http://teacher.physics.vocabulary.grammar.literature.fit123.ru","http://writing.assignment.teacher.classroom.music.psamson.com","http://physics.computer.biology.seminar.homework.eq2village.org","http://student.teacher.studying.programming.lecture.norbertdehmke.com","http://homework.student.english.engineering.grammar.hberlin.de","http://lecture.learning.calculus.english.technology.madetoinfluence.org","http://art.studying.literature.lecture.technology.goldis.com.ar","http://project.geometry.computer.algebra.classroom.memarica.ir","http://classroom.programming.studying.music.physics.masfar.my","http://music.geography.studying.chemistry.literature.anildhakal.com.np","http://classroom.drama.homework.technology.writing.quattro.net.ru","http://lecture.seminar.music.literature.teacher.minimalcitymaps.com","http://english.reading.vocabulary.science.biology.thevideobay.org","http://computer.drama.campus.lecture.assignment.prismaphonik.ca","http://drama.homework.technology.teacher.campus.serviciosit.com.ar","http://biology.calculus.homework.project.music.oxsec.com.mx","http://history.lecture.reading.art.vocabulary.quattro.net.ru","http://vocabulary.lecture.art.algebra.literature.serviciosit.com.ar","http://homework.programming.music.english.physics.thevideobay.org","http://history.drama.biology.library.algebra.prismaphonik.ca","http://student.engineering.reading.calculus.seminar.minimalcitymaps.com","http://engineering.programming.teacher.library.geometry.oxsec.com.mx","http://teacher.lecture.engineering.english.science.quattro.net.ru","http://classroom.science.seminar.engineering.math.thevideobay.org","http://physics.history.seminar.geometry.learning.minimalcitymaps.com","http://art.music.english.calculus.literature.serviciosit.com.ar","http://project.vocabulary.student.art.programming.prismaphonik.ca","http://library.project.physics.grammar.reading.oxsec.com.mx","http://studying.grammar.homework.calculus.writing.thevideobay.org","http://geometry.homework.programming.literature.chemistry.minimalcitymaps.com","http://vocabulary.biology.technology.classroom.seminar.prismaphonik.ca","http://chemistry.assignment.studying.english.writing.serviciosit.com.ar","http://math.lecture.history.grammar.art.quattro.net.ru","http://library.english.music.seminar.writing.oxsec.com.mx","http://assignment.algebra.teacher.campus.math.thevideobay.org","http://classroom.assignment.drama.studying.writing.minimalcitymaps.com","http://physics.reading.art.literature.studying.prismaphonik.ca","http://classroom.drama.music.vocabulary.reading.serviciosit.com.ar","http://classroom.geometry.calculus.drama.english.quattro.net.ru","http://biology.programming.seminar.campus.engineering.oxsec.com.mx"],"palo":["http://assignment.library.grammar.lecture.teacher.modburypress.com.au","http://history.library.learning.writing.campus.martynsimm.com","http://studying.homework.vocabulary.reading.classroom.dnsear.com","http://vocabulary.english.campus.drama.assignment.jron.es","http://writing.assignment.technology.literature.math.bullestapisrouge.ca","http://history.lecture.campus.literature.reading.modburypress.com.au","http://project.biology.geometry.grammar.geography.dnsear.com","http://library.art.classroom.music.grammar.martynsimm.com","http://algebra.grammar.learning.seminar.studying.jron.es","http://english.project.calculus.music.literature.bullestapisrouge.ca","http://engineering.literature.seminar.teacher.studying.modburypress.com.au","http://geography.drama.calculus.student.library.dnsear.com","http://science.vocabulary.reading.english.assignment.bullestapisrouge.ca","http://math.art.geography.science.reading.martynsimm.com","http://math.literature.studying.chemistry.seminar.jron.es","http://assignment.biology.student.physics.geometry.martynsimm.com","http://chemistry.physics.algebra.literature.science.bullestapisrouge.ca","http://music.technology.seminar.programming.studying.jron.es","http://computer.seminar.studying.library.homework.dnsear.com","http://writing.reading.science.calculus.teacher.modburypress.com.au","http://seminar.student.music.reading.learning.scuolaitalianadelloro.cl","http://history.grammar.music.lecture.geometry.martynsimm.com","http://geography.drama.learning.student.grammar.bullestapisrouge.ca","http://music.teacher.english.geometry.algebra.jron.es","http://biology.vocabulary.library.english.chemistry.dnsear.com","http://music.student.drama.technology.engineering.modburypress.com.au","http://music.geography.geometry.english.technology.scuolaitalianadelloro.cl","http://seminar.lecture.drama.grammar.project.scuolaitalianadelloro.cl","http://chemistry.learning.library.geography.homework.scuolaitalianadelloro.cl","http://library.campus.student.art.engineering.scuolaitalianadelloro.cl"],"securly":["http://lecture.art.algebra.reading.drama.sandhyakhand.com.np","http://math.geometry.campus.library.student.molnarjozsias.ro","http://literature.history.engineering.classroom.student.andresen.mx","http://studying.project.music.english.writing.yourplaceforskincare.com","http://vocabulary.algebra.english.writing.science.magazinezeta.com","http://history.math.physics.campus.writing.bmvl.ru","http://studying.geography.classroom.physics.english.elsultan.ar","http://classroom.project.music.math.physics.nhscisco.com","http://vocabulary.lecture.writing.reading.learning.cbcsystems.co.uk","http://geometry.art.reading.math.assignment.edbtraining.com.au","http://history.algebra.science.classroom.campus.recruitment7.com","http://algebra.geometry.campus.reading.calculus.catril.com","http://student.teacher.lecture.art.history.servimont.cl","http://seminar.student.computer.history.library.adoubleu.de","http://lecture.grammar.math.computer.engineering.ishevchenko.net","http://lecture.math.seminar.literature.student.opensrc.mx","http://computer.student.library.calculus.grammar.servimont.cl","http://technology.vocabulary.campus.geometry.music.catril.com","http://engineering.math.campus.drama.lecture.opensrc.mx","http://history.seminar.library.art.lecture.recruitment7.com","http://english.calculus.computer.art.reading.adoubleu.de","http://vocabulary.english.classroom.algebra.calculus.ishevchenko.net","http://seminar.drama.computer.assignment.programming.servimont.cl","http://library.project.assignment.engineering.biology.catril.com","http://library.art.programming.project.reading.recruitment7.com","http://reading.technology.physics.english.project.adoubleu.de","http://seminar.technology.geography.english.chemistry.ishevchenko.net","http://math.computer.classroom.calculus.reading.opensrc.mx","http://vocabulary.engineering.classroom.lecture.science.servimont.cl","http://reading.library.grammar.assignment.classroom.catril.com","http://programming.studying.student.music.calculus.adoubleu.de","http://lecture.grammar.biology.seminar.homework.recruitment7.com","http://geometry.calculus.vocabulary.physics.project.ishevchenko.net","http://reading.vocabulary.english.history.technology.opensrc.mx","http://library.teacher.biology.seminar.reading.catril.com","http://physics.drama.history.lecture.campus.adoubleu.de","http://art.physics.math.calculus.drama.servimont.cl","http://drama.technology.geography.engineering.geometry.recruitment7.com","http://library.chemistry.english.assignment.science.ishevchenko.net","http://library.chemistry.classroom.student.vocabulary.opensrc.mx"],"senso":["http://programming.reading.campus.art.history.dstemp.com.ar","http://studying.homework.drama.physics.writing.dev-mentor.com","http://drama.history.biology.physics.engineering.sidestreetempire.de","http://programming.literature.classroom.project.teacher.sangerman-fruits.com","http://student.assignment.music.math.drama.tiffanyd.com","http://teacher.biology.geography.learning.history.shockwaver.it","http://vocabulary.music.physics.algebra.engineering.mybbdev.com","http://geometry.science.reading.homework.english.monkeywerks.net","http://english.art.technology.drama.programming.posmax.co","http://english.drama.learning.algebra.programming.bendinelli.com.ar","http://assignment.learning.physics.lecture.grammar.proteinasbaypas.com.ar","http://drama.english.music.biology.calculus.expertsystems.hk","http://geometry.studying.classroom.homework.engineering.keitson.com.br","http://seminar.grammar.geometry.geography.computer.kutique.web.id","http://project.science.geometry.student.physics.qoeat.com","http://math.project.physics.homework.art.fiel.ar","http://music.classroom.math.english.library.proteinasbaypas.com.ar","http://art.vocabulary.biology.classroom.physics.expertsystems.hk","http://seminar.studying.homework.drama.chemistry.kutique.web.id","http://literature.lecture.science.project.algebra.fiel.ar","http://science.geometry.technology.calculus.english.qoeat.com","http://seminar.campus.library.science.lecture.keitson.com.br","http://student.music.science.literature.computer.proteinasbaypas.com.ar","http://drama.teacher.literature.biology.history.expertsystems.hk","http://seminar.history.learning.music.lecture.kutique.web.id","http://campus.math.writing.studying.grammar.fiel.ar","http://studying.seminar.physics.learning.history.keitson.com.br","http://project.technology.music.algebra.engineering.qoeat.com","http://writing.history.drama.biology.campus.proteinasbaypas.com.ar","http://literature.biology.geography.homework.technology.expertsystems.hk","http://seminar.technology.homework.algebra.library.kutique.web.id","http://vocabulary.writing.classroom.campus.music.fiel.ar","http://learning.math.student.assignment.music.qoeat.com","http://teacher.algebra.history.programming.engineering.keitson.com.br","http://student.project.literature.reading.drama.proteinasbaypas.com.ar","http://seminar.studying.biology.programming.lecture.expertsystems.hk","http://math.algebra.writing.biology.music.fiel.ar","http://music.literature.art.lecture.math.qoeat.com","http://geometry.drama.english.homework.learning.keitson.com.br","http://lecture.physics.science.grammar.project.kutique.web.id","http://drama.chemistry.math.algebra.science.yavner.ca","http://engineering.assignment.music.classroom.teacher.feketedominik.hu","http://project.biology.math.technology.learning.pjsfeed.com","http://geometry.teacher.learning.lecture.art.patrol-x.com","http://science.programming.teacher.chemistry.music.goonehk.com","http://reading.campus.drama.homework.project.9ibee.com","http://math.science.history.writing.teacher.c-r-auto.ru","http://lecture.english.physics.writing.engineering.feketedominik.hu","http://campus.studying.learning.art.geography.autoelektronika.one.pl","http://music.classroom.math.studying.computer.segurosdepersonas.cl","http://classroom.geometry.literature.art.studying.gutenschwager.us","http://writing.chemistry.grammar.literature.art.help-ozon.ru","http://seminar.programming.vocabulary.math.engineering.lupusmateria.com","http://homework.physics.lecture.science.teacher.macgyver.cf","http://physics.campus.history.project.classroom.crystaldev.cl","http://reading.writing.drama.history.math.jorgelisboaantunes.com.br","http://technology.math.lecture.homework.literature.chasingsimplicity.co.uk","http://art.physics.reading.engineering.geometry.tolosabahia.ar","http://student.computer.science.homework.chemistry.tech.net.za","http://physics.drama.student.algebra.geography.glamourfreaks.com","http://literature.learning.vocabulary.art.library.gazonnatural.ro","http://biology.literature.teacher.geometry.calculus.cavemanstoys.com","http://art.learning.seminar.literature.physics.bhimupadhyaya.com.np","http://music.studying.computer.math.campus.elianum.pl","http://vocabulary.art.homework.assignment.algebra.royalretreatkolkata.com","http://teacher.science.drama.library.assignment.casasintorrox.com","http://history.music.teacher.literature.geography.theuncorkedcellar.com","http://chemistry.student.literature.math.library.losarcos.us","http://computer.algebra.music.library.writing.chemphysics.ru","http://lecture.algebra.programming.chemistry.seminar.shalomnissi.com","http://project.calculus.vocabulary.teacher.chemistry.kwarcabagam.org","http://geometry.biology.geography.calculus.campus.remax-fransiza.sk","http://calculus.writing.library.engineering.science.liquidips.net","http://algebra.project.learning.writing.physics.denkverbot.com","http://programming.physics.project.lecture.grammar.a74.cl","http://grammar.music.computer.writing.student.joaogrillo.com","http://reading.geography.vocabulary.art.science.remax-fransiza.sk","http://history.drama.teacher.writing.programming.scottjstewart.com","http://teacher.english.drama.seminar.geometry.meth.cat","http://engineering.learning.studying.art.assignment.teubel.me"]};
+const FLAT = [{"url":"http://learning.literature.geometry.classroom.math.prostitutki-msk.eu","category":"aristotle","host":"learning.literature.geometry.classroom.math.prostitutki-msk.eu"},{"url":"http://teacher.programming.engineering.math.geography.sampka.com","category":"aristotle","host":"teacher.programming.engineering.math.geography.sampka.com"},{"url":"http://seminar.library.science.chemistry.campus.jakarta.st","category":"aristotle","host":"seminar.library.science.chemistry.campus.jakarta.st"},{"url":"http://english.algebra.teacher.vocabulary.homework.forwardersoft.com","category":"aristotle","host":"english.algebra.teacher.vocabulary.homework.forwardersoft.com"},{"url":"http://science.programming.student.lecture.grammar.bingo-list.com","category":"aristotle","host":"science.programming.student.lecture.grammar.bingo-list.com"},{"url":"http://algebra.programming.library.geography.grammar.tobuk.com.au","category":"aristotle","host":"algebra.programming.library.geography.grammar.tobuk.com.au"},{"url":"http://geography.student.project.vocabulary.chemistry.prostitutki-lyubercy.com","category":"aristotle","host":"geography.student.project.vocabulary.chemistry.prostitutki-lyubercy.com"},{"url":"http://student.calculus.geography.teacher.grammar.iswellhung.com","category":"aristotle","host":"student.calculus.geography.teacher.grammar.iswellhung.com"},{"url":"http://reading.grammar.geography.teacher.english.unclecid.com","category":"aristotle","host":"reading.grammar.geography.teacher.english.unclecid.com"},{"url":"http://lecture.algebra.teacher.english.programming.immobilia.ca","category":"aristotle","host":"lecture.algebra.teacher.english.programming.immobilia.ca"},{"url":"http://engineering.physics.science.vocabulary.geography.prabalt.com.np","category":"aristotle","host":"engineering.physics.science.vocabulary.geography.prabalt.com.np"},{"url":"http://programming.geometry.writing.literature.algebra.raff-itconsulting.com","category":"aristotle","host":"programming.geometry.writing.literature.algebra.raff-itconsulting.com"},{"url":"http://student.studying.art.english.science.creativelighting.co.za","category":"aristotle","host":"student.studying.art.english.science.creativelighting.co.za"},{"url":"http://classroom.grammar.literature.learning.english.dutz.ro","category":"aristotle","host":"classroom.grammar.literature.learning.english.dutz.ro"},{"url":"http://programming.math.geography.classroom.science.mikifilm.sk","category":"aristotle","host":"programming.math.geography.classroom.science.mikifilm.sk"},{"url":"http://teacher.algebra.math.geometry.lecture.hughjcatalano.com","category":"aristotle","host":"teacher.algebra.math.geometry.lecture.hughjcatalano.com"},{"url":"http://drama.campus.project.grammar.biology.engepack.com.br","category":"aristotle","host":"drama.campus.project.grammar.biology.engepack.com.br"},{"url":"http://assignment.campus.student.writing.seminar.realcharger.com","category":"aristotle","host":"assignment.campus.student.writing.seminar.realcharger.com"},{"url":"http://history.literature.library.programming.chemistry.lightsportaviators.com","category":"aristotle","host":"history.literature.library.programming.chemistry.lightsportaviators.com"},{"url":"http://project.studying.seminar.classroom.science.diale.nom.za","category":"aristotle","host":"project.studying.seminar.classroom.science.diale.nom.za"},{"url":"http://science.reading.assignment.history.library.mzkid.com.br","category":"aristotle","host":"science.reading.assignment.history.library.mzkid.com.br"},{"url":"http://english.assignment.physics.engineering.library.ypcnepal.org.np","category":"aristotle","host":"english.assignment.physics.engineering.library.ypcnepal.org.np"},{"url":"http://lecture.chemistry.grammar.engineering.geometry.phantomlancer.xyz","category":"aristotle","host":"lecture.chemistry.grammar.engineering.geometry.phantomlancer.xyz"},{"url":"http://lecture.campus.music.reading.science.creographix.at","category":"aristotle","host":"lecture.campus.music.reading.science.creographix.at"},{"url":"http://writing.science.art.engineering.library.77com.ru","category":"aristotle","host":"writing.science.art.engineering.library.77com.ru"},{"url":"http://science.calculus.campus.library.biology.africargo.net","category":"aristotle","host":"science.calculus.campus.library.biology.africargo.net"},{"url":"http://classroom.library.project.learning.drama.dd-it.at","category":"aristotle","host":"classroom.library.project.learning.drama.dd-it.at"},{"url":"http://learning.classroom.studying.seminar.campus.ukiericoncretecongress.com","category":"aristotle","host":"learning.classroom.studying.seminar.campus.ukiericoncretecongress.com"},{"url":"http://literature.grammar.learning.campus.programming.visitplayeat.com","category":"aristotle","host":"literature.grammar.learning.campus.programming.visitplayeat.com"},{"url":"http://calculus.studying.science.reading.geography.hyvernion.com","category":"aristotle","host":"calculus.studying.science.reading.geography.hyvernion.com"},{"url":"http://writing.classroom.seminar.computer.reading.veriwa.nl","category":"blocksi_ai","host":"writing.classroom.seminar.computer.reading.veriwa.nl"},{"url":"http://homework.assignment.learning.science.vocabulary.smartcasa.cl","category":"blocksi_ai","host":"homework.assignment.learning.science.vocabulary.smartcasa.cl"},{"url":"http://seminar.teacher.technology.engineering.literature.dm-sch09.org.ru","category":"blocksi_ai","host":"seminar.teacher.technology.engineering.literature.dm-sch09.org.ru"},{"url":"http://english.seminar.library.music.history.seriousdispute.com","category":"blocksi_ai","host":"english.seminar.library.music.history.seriousdispute.com"},{"url":"http://library.computer.classroom.campus.literature.pranishbhandari.com.np","category":"blocksi_ai","host":"library.computer.classroom.campus.literature.pranishbhandari.com.np"},{"url":"http://art.teacher.writing.chemistry.engineering.dingostick.com","category":"blocksi_ai","host":"art.teacher.writing.chemistry.engineering.dingostick.com"},{"url":"http://teacher.seminar.grammar.vocabulary.history.muvcomercial.com.ar","category":"blocksi_ai","host":"teacher.seminar.grammar.vocabulary.history.muvcomercial.com.ar"},{"url":"http://campus.student.history.assignment.seminar.redtek.nl","category":"blocksi_ai","host":"campus.student.history.assignment.seminar.redtek.nl"},{"url":"http://grammar.math.student.vocabulary.geography.travella.com.ar","category":"blocksi_ai","host":"grammar.math.student.vocabulary.geography.travella.com.ar"},{"url":"http://math.engineering.art.vocabulary.drama.dylanlom.com","category":"blocksi_ai","host":"math.engineering.art.vocabulary.drama.dylanlom.com"},{"url":"http://biology.student.calculus.lecture.literature.dslrday.ro","category":"blocksi_ai","host":"biology.student.calculus.lecture.literature.dslrday.ro"},{"url":"http://history.geometry.physics.student.engineering.animalesenfu.ga","category":"blocksi_ai","host":"history.geometry.physics.student.engineering.animalesenfu.ga"},{"url":"http://geography.calculus.grammar.library.technology.dd0c.com","category":"blocksi_ai","host":"geography.calculus.grammar.library.technology.dd0c.com"},{"url":"http://music.history.grammar.campus.vocabulary.corporacionayg.cl","category":"blocksi_ai","host":"music.history.grammar.campus.vocabulary.corporacionayg.cl"},{"url":"http://engineering.computer.technology.writing.studying.md-cc.org","category":"blocksi_ai","host":"engineering.computer.technology.writing.studying.md-cc.org"},{"url":"http://chemistry.music.technology.geography.calculus.ks11.ru","category":"blocksi_ai","host":"chemistry.music.technology.geography.calculus.ks11.ru"},{"url":"http://art.math.technology.physics.classroom.refresh-lan.net","category":"blocksi_ai","host":"art.math.technology.physics.classroom.refresh-lan.net"},{"url":"http://history.homework.reading.writing.engineering.themysterysolvers.com","category":"blocksi_ai","host":"history.homework.reading.writing.engineering.themysterysolvers.com"},{"url":"http://grammar.technology.seminar.computer.calculus.siessen.be","category":"blocksi_ai","host":"grammar.technology.seminar.computer.calculus.siessen.be"},{"url":"http://algebra.music.literature.math.english.vell.me","category":"blocksi_ai","host":"algebra.music.literature.math.english.vell.me"},{"url":"http://biology.history.calculus.geometry.drama.oocode.com","category":"blocksi_ai","host":"biology.history.calculus.geometry.drama.oocode.com"},{"url":"http://campus.homework.library.drama.calculus.publicmain.com","category":"blocksi_ai","host":"campus.homework.library.drama.calculus.publicmain.com"},{"url":"http://classroom.art.learning.drama.student.gryk.de","category":"blocksi_ai","host":"classroom.art.learning.drama.student.gryk.de"},{"url":"http://music.engineering.physics.library.geography.shredsnow.com","category":"blocksi_ai","host":"music.engineering.physics.library.geography.shredsnow.com"},{"url":"http://project.technology.assignment.learning.history.michaelgough.net","category":"blocksi_ai","host":"project.technology.assignment.learning.history.michaelgough.net"},{"url":"http://classroom.library.writing.student.lecture.malakta.fi","category":"blocksi_ai","host":"classroom.library.writing.student.lecture.malakta.fi"},{"url":"http://homework.classroom.studying.lecture.campus.corea.is","category":"blocksi_ai","host":"homework.classroom.studying.lecture.campus.corea.is"},{"url":"http://reading.student.music.campus.learning.johnreoli.com","category":"blocksi_ai","host":"reading.student.music.campus.learning.johnreoli.com"},{"url":"http://drama.art.english.chemistry.music.lavalelectrique.ca","category":"blocksi_ai","host":"drama.art.english.chemistry.music.lavalelectrique.ca"},{"url":"http://math.technology.programming.reading.physics.leslie.com.au","category":"blocksi_ai","host":"math.technology.programming.reading.physics.leslie.com.au"},{"url":"http://library.math.computer.classroom.drama.rampantplatypus.com","category":"blocksi","host":"library.math.computer.classroom.drama.rampantplatypus.com"},{"url":"http://english.biology.history.geometry.math.dus.li","category":"blocksi","host":"english.biology.history.geometry.math.dus.li"},{"url":"http://library.programming.reading.science.learning.paulinga.com","category":"blocksi","host":"library.programming.reading.science.learning.paulinga.com"},{"url":"http://homework.literature.chemistry.lecture.math.green0nion.us","category":"blocksi","host":"homework.literature.chemistry.lecture.math.green0nion.us"},{"url":"http://computer.music.literature.learning.drama.custompolis.com","category":"blocksi","host":"computer.music.literature.learning.drama.custompolis.com"},{"url":"http://assignment.algebra.programming.history.drama.erfid.com.ar","category":"blocksi","host":"assignment.algebra.programming.history.drama.erfid.com.ar"},{"url":"http://technology.math.studying.learning.campus.radarvision.co.za","category":"blocksi","host":"technology.math.studying.learning.campus.radarvision.co.za"},{"url":"http://literature.seminar.english.lecture.library.argentinavision2020.com","category":"blocksi","host":"literature.seminar.english.lecture.library.argentinavision2020.com"},{"url":"http://learning.english.literature.geography.seminar.promesamax.com.ar","category":"blocksi","host":"learning.english.literature.geography.seminar.promesamax.com.ar"},{"url":"http://music.english.seminar.project.teacher.alojamientovalleverde.cl","category":"blocksi","host":"music.english.seminar.project.teacher.alojamientovalleverde.cl"},{"url":"http://calculus.geometry.teacher.chemistry.engineering.goldmanconsulting.com.au","category":"blocksi","host":"calculus.geometry.teacher.chemistry.engineering.goldmanconsulting.com.au"},{"url":"http://math.geography.literature.engineering.art.lemarbecomputers.com","category":"blocksi","host":"math.geography.literature.engineering.art.lemarbecomputers.com"},{"url":"http://seminar.biology.student.engineering.vocabulary.dkrsec.cl","category":"blocksi","host":"seminar.biology.student.engineering.vocabulary.dkrsec.cl"},{"url":"http://assignment.teacher.computer.engineering.reading.marcluethi.ch","category":"blocksi","host":"assignment.teacher.computer.engineering.reading.marcluethi.ch"},{"url":"http://engineering.teacher.classroom.homework.learning.der-fuehrer.info","category":"blocksi","host":"engineering.teacher.classroom.homework.learning.der-fuehrer.info"},{"url":"http://assignment.programming.lecture.reading.english.mcnett.net","category":"blocksi","host":"assignment.programming.lecture.reading.english.mcnett.net"},{"url":"http://project.campus.music.physics.geometry.real58.ru","category":"blocksi","host":"project.campus.music.physics.geometry.real58.ru"},{"url":"http://math.geometry.seminar.music.campus.ithera.com.ar","category":"blocksi","host":"math.geometry.seminar.music.campus.ithera.com.ar"},{"url":"http://calculus.assignment.seminar.physics.math.climaref.cl","category":"blocksi","host":"calculus.assignment.seminar.physics.math.climaref.cl"},{"url":"http://classroom.geography.drama.computer.teacher.maryfloo.cl","category":"blocksi","host":"classroom.geography.drama.computer.teacher.maryfloo.cl"},{"url":"http://lecture.literature.chemistry.technology.reading.psrcorp.net","category":"blocksi","host":"lecture.literature.chemistry.technology.reading.psrcorp.net"},{"url":"http://assignment.computer.literature.grammar.programming.krewedegroove.com","category":"blocksi","host":"assignment.computer.literature.grammar.programming.krewedegroove.com"},{"url":"http://writing.english.art.reading.algebra.parquedelanoviolencia.ar","category":"blocksi","host":"writing.english.art.reading.algebra.parquedelanoviolencia.ar"},{"url":"http://student.geography.campus.vocabulary.science.macao.org","category":"blocksi","host":"student.geography.campus.vocabulary.science.macao.org"},{"url":"http://learning.vocabulary.programming.seminar.geometry.vcaptains.com","category":"blocksi","host":"learning.vocabulary.programming.seminar.geometry.vcaptains.com"},{"url":"http://homework.writing.lecture.science.learning.keilty.ar","category":"blocksi","host":"homework.writing.lecture.science.learning.keilty.ar"},{"url":"http://technology.student.biology.engineering.algebra.totally-wild.com","category":"blocksi","host":"technology.student.biology.engineering.algebra.totally-wild.com"},{"url":"http://vocabulary.student.seminar.biology.learning.purplefolder.com.np","category":"blocksi","host":"vocabulary.student.seminar.biology.learning.purplefolder.com.np"},{"url":"http://biology.grammar.music.assignment.drama.loscantarostemuco.cl","category":"blocksi","host":"biology.grammar.music.assignment.drama.loscantarostemuco.cl"},{"url":"http://classroom.seminar.biology.vocabulary.history.spazioinnovazioni.com","category":"blocksi","host":"classroom.seminar.biology.vocabulary.history.spazioinnovazioni.com"},{"url":"http://classroom.library.history.music.teacher.siempqr.com","category":"cisco","host":"classroom.library.history.music.teacher.siempqr.com"},{"url":"http://physics.chemistry.technology.project.geometry.arneson.name","category":"cisco","host":"physics.chemistry.technology.project.geometry.arneson.name"},{"url":"http://english.homework.campus.algebra.classroom.punitaquirollers.cl","category":"cisco","host":"english.homework.campus.algebra.classroom.punitaquirollers.cl"},{"url":"http://writing.history.student.science.classroom.416group.org","category":"cisco","host":"writing.history.student.science.classroom.416group.org"},{"url":"http://studying.teacher.english.art.student.mr-rixa.fi","category":"cisco","host":"studying.teacher.english.art.student.mr-rixa.fi"},{"url":"http://math.geometry.homework.algebra.grammar.fayknowles.com","category":"cisco","host":"math.geometry.homework.algebra.grammar.fayknowles.com"},{"url":"http://studying.physics.calculus.english.lecture.wland.ro","category":"cisco","host":"studying.physics.calculus.english.lecture.wland.ro"},{"url":"http://classroom.lecture.learning.algebra.project.lxqb.pt","category":"cisco","host":"classroom.lecture.learning.algebra.project.lxqb.pt"},{"url":"http://algebra.library.assignment.geometry.history.adrenalin-backpackers-hostel.ch","category":"cisco","host":"algebra.library.assignment.geometry.history.adrenalin-backpackers-hostel.ch"},{"url":"http://math.grammar.calculus.history.science.asunim.com.tr","category":"cisco","host":"math.grammar.calculus.history.science.asunim.com.tr"},{"url":"http://science.campus.music.geometry.history.thongthaitextile.com","category":"cisco","host":"science.campus.music.geometry.history.thongthaitextile.com"},{"url":"http://studying.vocabulary.geometry.computer.math.ashpool.net","category":"cisco","host":"studying.vocabulary.geometry.computer.math.ashpool.net"},{"url":"http://algebra.writing.physics.math.science.lilianaorsi.com.ar","category":"cisco","host":"algebra.writing.physics.math.science.lilianaorsi.com.ar"},{"url":"http://computer.lecture.literature.learning.calculus.freshmilk.co.za","category":"cisco","host":"computer.lecture.literature.learning.calculus.freshmilk.co.za"},{"url":"http://project.literature.student.teacher.drama.oss-concept.ch","category":"cisco","host":"project.literature.student.teacher.drama.oss-concept.ch"},{"url":"http://computer.writing.student.engineering.classroom.meadowlarkimprovements.com","category":"cisco","host":"computer.writing.student.engineering.classroom.meadowlarkimprovements.com"},{"url":"http://teacher.lecture.algebra.art.homework.gestionwillart.com","category":"cisco","host":"teacher.lecture.algebra.art.homework.gestionwillart.com"},{"url":"http://grammar.science.assignment.technology.chemistry.exact.ar","category":"cisco","host":"grammar.science.assignment.technology.chemistry.exact.ar"},{"url":"http://seminar.reading.geography.history.calculus.dentaltex.ru","category":"cisco","host":"seminar.reading.geography.history.calculus.dentaltex.ru"},{"url":"http://lecture.geography.student.history.learning.vraptor.com.br","category":"cisco","host":"lecture.geography.student.history.learning.vraptor.com.br"},{"url":"http://studying.calculus.reading.vocabulary.seminar.axiomait.pro","category":"cisco","host":"studying.calculus.reading.vocabulary.seminar.axiomait.pro"},{"url":"http://geometry.music.art.library.science.jarnjak.com","category":"cisco","host":"geometry.music.art.library.science.jarnjak.com"},{"url":"http://programming.drama.engineering.reading.homework.soportemdq.com.ar","category":"cisco","host":"programming.drama.engineering.reading.homework.soportemdq.com.ar"},{"url":"http://calculus.campus.homework.physics.drama.juncotic.com","category":"cisco","host":"calculus.campus.homework.physics.drama.juncotic.com"},{"url":"http://chemistry.music.history.seminar.student.galfione.com.ar","category":"cisco","host":"chemistry.music.history.seminar.student.galfione.com.ar"},{"url":"http://assignment.studying.writing.art.literature.tokiotechnologies.com","category":"cisco","host":"assignment.studying.writing.art.literature.tokiotechnologies.com"},{"url":"http://grammar.vocabulary.writing.project.literature.felixrotaru.com","category":"cisco","host":"grammar.vocabulary.writing.project.literature.felixrotaru.com"},{"url":"http://grammar.library.physics.science.project.entirelyorange.com","category":"cisco","host":"grammar.library.physics.science.project.entirelyorange.com"},{"url":"http://art.music.chemistry.biology.english.pys.com.ve","category":"cisco","host":"art.music.chemistry.biology.english.pys.com.ve"},{"url":"http://computer.programming.calculus.geometry.literature.fibraopticainternacional.com","category":"cisco","host":"computer.programming.calculus.geometry.literature.fibraopticainternacional.com"},{"url":"http://art.writing.project.grammar.geometry.fsuiom.org.np","category":"contentkeeper","host":"art.writing.project.grammar.geometry.fsuiom.org.np"},{"url":"http://geometry.programming.learning.reading.teacher.tokeslaszlo.ro","category":"contentkeeper","host":"geometry.programming.learning.reading.teacher.tokeslaszlo.ro"},{"url":"http://geography.math.drama.project.seminar.antez.com.my","category":"contentkeeper","host":"geography.math.drama.project.seminar.antez.com.my"},{"url":"http://engineering.library.project.algebra.calculus.mmega.net","category":"contentkeeper","host":"engineering.library.project.algebra.calculus.mmega.net"},{"url":"http://art.learning.geography.biology.science.isale.hk","category":"contentkeeper","host":"art.learning.geography.biology.science.isale.hk"},{"url":"http://homework.learning.drama.library.classroom.booths.au","category":"contentkeeper","host":"homework.learning.drama.library.classroom.booths.au"},{"url":"http://calculus.biology.seminar.chemistry.homework.dm-sch09.org.ru","category":"contentkeeper","host":"calculus.biology.seminar.chemistry.homework.dm-sch09.org.ru"},{"url":"http://math.assignment.classroom.learning.project.graphicon.ru","category":"contentkeeper","host":"math.assignment.classroom.learning.project.graphicon.ru"},{"url":"http://seminar.technology.student.computer.english.bak.si","category":"contentkeeper","host":"seminar.technology.student.computer.english.bak.si"},{"url":"http://writing.learning.computer.music.geography.wduvel.co.za","category":"contentkeeper","host":"writing.learning.computer.music.geography.wduvel.co.za"},{"url":"http://algebra.reading.project.homework.student.iqdc.net","category":"contentkeeper","host":"algebra.reading.project.homework.student.iqdc.net"},{"url":"http://seminar.history.engineering.library.physics.schnyder-markierungen.ch","category":"contentkeeper","host":"seminar.history.engineering.library.physics.schnyder-markierungen.ch"},{"url":"http://campus.programming.teacher.literature.geography.aspirelactation.com.au","category":"contentkeeper","host":"campus.programming.teacher.literature.geography.aspirelactation.com.au"},{"url":"http://learning.seminar.chemistry.lecture.library.scyo.org.au","category":"contentkeeper","host":"learning.seminar.chemistry.lecture.library.scyo.org.au"},{"url":"http://homework.library.science.programming.student.ionet.com.ar","category":"contentkeeper","host":"homework.library.science.programming.student.ionet.com.ar"},{"url":"http://campus.teacher.drama.homework.learning.gomet.ro","category":"contentkeeper","host":"campus.teacher.drama.homework.learning.gomet.ro"},{"url":"http://reading.library.engineering.grammar.seminar.physician24x7.com","category":"contentkeeper","host":"reading.library.engineering.grammar.seminar.physician24x7.com"},{"url":"http://geometry.lecture.history.writing.classroom.candiaalternativa.info","category":"contentkeeper","host":"geometry.lecture.history.writing.classroom.candiaalternativa.info"},{"url":"http://programming.reading.engineering.math.history.inode.pp.ru","category":"contentkeeper","host":"programming.reading.engineering.math.history.inode.pp.ru"},{"url":"http://grammar.art.algebra.math.library.bensmeai.com","category":"contentkeeper","host":"grammar.art.algebra.math.library.bensmeai.com"},{"url":"http://homework.physics.drama.geography.vocabulary.liceojuanpabloduarte.cl","category":"contentkeeper","host":"homework.physics.drama.geography.vocabulary.liceojuanpabloduarte.cl"},{"url":"http://art.lecture.computer.geography.teacher.vpnconnect.co.za","category":"contentkeeper","host":"art.lecture.computer.geography.teacher.vpnconnect.co.za"},{"url":"http://math.student.algebra.art.calculus.calvin.li","category":"contentkeeper","host":"math.student.algebra.art.calculus.calvin.li"},{"url":"http://project.computer.history.drama.engineering.wechchile.cl","category":"contentkeeper","host":"project.computer.history.drama.engineering.wechchile.cl"},{"url":"http://student.technology.lecture.chemistry.computer.physon.org.np","category":"contentkeeper","host":"student.technology.lecture.chemistry.computer.physon.org.np"},{"url":"http://assignment.grammar.seminar.student.music.swiftbl.org","category":"contentkeeper","host":"assignment.grammar.seminar.student.music.swiftbl.org"},{"url":"http://classroom.literature.engineering.computer.teacher.creatingsmiles.ca","category":"contentkeeper","host":"classroom.literature.engineering.computer.teacher.creatingsmiles.ca"},{"url":"http://project.music.library.geometry.physics.twinslist.com","category":"contentkeeper","host":"project.music.library.geometry.physics.twinslist.com"},{"url":"http://library.biology.reading.computer.studying.bitlynx.com","category":"contentkeeper","host":"library.biology.reading.computer.studying.bitlynx.com"},{"url":"http://classroom.algebra.technology.programming.science.sangerman-fruits.com","category":"contentkeeper","host":"classroom.algebra.technology.programming.science.sangerman-fruits.com"},{"url":"http://math.algebra.computer.physics.writing.szekelylo.eu","category":"dnsfilter","host":"math.algebra.computer.physics.writing.szekelylo.eu"},{"url":"http://literature.chemistry.library.technology.reading.easyeaves.com.au","category":"dnsfilter","host":"literature.chemistry.library.technology.reading.easyeaves.com.au"},{"url":"http://vocabulary.assignment.student.project.calculus.northernbytes.de","category":"dnsfilter","host":"vocabulary.assignment.student.project.calculus.northernbytes.de"},{"url":"http://library.chemistry.english.reading.project.srinst.my","category":"dnsfilter","host":"library.chemistry.english.reading.project.srinst.my"},{"url":"http://library.computer.programming.biology.art.fuyo.tw","category":"dnsfilter","host":"library.computer.programming.biology.art.fuyo.tw"},{"url":"http://teacher.science.writing.drama.biology.webalizer.org","category":"dnsfilter","host":"teacher.science.writing.drama.biology.webalizer.org"},{"url":"http://project.vocabulary.assignment.geography.homework.michaelvhk.com","category":"dnsfilter","host":"project.vocabulary.assignment.geography.homework.michaelvhk.com"},{"url":"http://studying.assignment.library.grammar.history.seguromedis.com","category":"dnsfilter","host":"studying.assignment.library.grammar.history.seguromedis.com"},{"url":"http://geometry.chemistry.lecture.technology.music.3cnet.tw","category":"dnsfilter","host":"geometry.chemistry.lecture.technology.music.3cnet.tw"},{"url":"http://computer.geography.english.classroom.art.ontrakinc.com","category":"dnsfilter","host":"computer.geography.english.classroom.art.ontrakinc.com"},{"url":"http://writing.engineering.programming.technology.computer.man-insa.com","category":"dnsfilter","host":"writing.engineering.programming.technology.computer.man-insa.com"},{"url":"http://learning.biology.library.music.geometry.ubernerden.com","category":"dnsfilter","host":"learning.biology.library.music.geometry.ubernerden.com"},{"url":"http://reading.computer.literature.technology.vocabulary.linkcp.cl","category":"dnsfilter","host":"reading.computer.literature.technology.vocabulary.linkcp.cl"},{"url":"http://science.library.math.english.student.corporateadworld.com","category":"dnsfilter","host":"science.library.math.english.student.corporateadworld.com"},{"url":"http://assignment.calculus.english.programming.grammar.pm-techsolution.pl","category":"dnsfilter","host":"assignment.calculus.english.programming.grammar.pm-techsolution.pl"},{"url":"http://physics.learning.campus.classroom.engineering.comonsa.ec","category":"dnsfilter","host":"physics.learning.campus.classroom.engineering.comonsa.ec"},{"url":"http://english.homework.project.lecture.science.timberridgefarm.net","category":"dnsfilter","host":"english.homework.project.lecture.science.timberridgefarm.net"},{"url":"http://computer.programming.algebra.studying.writing.coldfire.org","category":"dnsfilter","host":"computer.programming.algebra.studying.writing.coldfire.org"},{"url":"http://biology.history.calculus.homework.drama.gejudo.org","category":"dnsfilter","host":"biology.history.calculus.homework.drama.gejudo.org"},{"url":"http://homework.literature.history.calculus.learning.michaeljbauer.com","category":"dnsfilter","host":"homework.literature.history.calculus.learning.michaeljbauer.com"},{"url":"http://programming.english.project.teacher.homework.begreenhome.be","category":"dnsfilter","host":"programming.english.project.teacher.homework.begreenhome.be"},{"url":"http://seminar.classroom.learning.writing.calculus.svmblocker.com","category":"dnsfilter","host":"seminar.classroom.learning.writing.calculus.svmblocker.com"},{"url":"http://project.studying.history.geometry.physics.amagastudio.eu","category":"dnsfilter","host":"project.studying.history.geometry.physics.amagastudio.eu"},{"url":"http://vocabulary.english.programming.student.geography.ssh.id.lv","category":"dnsfilter","host":"vocabulary.english.programming.student.geography.ssh.id.lv"},{"url":"http://geometry.geography.physics.art.music.concordiasae.ca","category":"dnsfilter","host":"geometry.geography.physics.art.music.concordiasae.ca"},{"url":"http://programming.technology.vocabulary.computer.literature.matribhumimf.com.np","category":"dnsfilter","host":"programming.technology.vocabulary.computer.literature.matribhumimf.com.np"},{"url":"http://learning.technology.art.physics.homework.markcole.net","category":"dnsfilter","host":"learning.technology.art.physics.homework.markcole.net"},{"url":"http://calculus.engineering.teacher.technology.chemistry.novelday.com","category":"dnsfilter","host":"calculus.engineering.teacher.technology.chemistry.novelday.com"},{"url":"http://geography.homework.engineering.calculus.math.damanpost.com","category":"dnsfilter","host":"geography.homework.engineering.calculus.math.damanpost.com"},{"url":"http://music.drama.learning.lecture.grammar.wildyellowstone.org","category":"dnsfilter","host":"music.drama.learning.lecture.grammar.wildyellowstone.org"},{"url":"http://student.engineering.programming.physics.campus.venrl.com","category":"fortiguard","host":"student.engineering.programming.physics.campus.venrl.com"},{"url":"http://physics.geography.lecture.learning.vocabulary.vcoach.com.br","category":"fortiguard","host":"physics.geography.lecture.learning.vocabulary.vcoach.com.br"},{"url":"http://english.vocabulary.calculus.lecture.homework.vdomsushi.ru","category":"fortiguard","host":"english.vocabulary.calculus.lecture.homework.vdomsushi.ru"},{"url":"http://biology.chemistry.project.vocabulary.drama.verstallious.com","category":"fortiguard","host":"biology.chemistry.project.vocabulary.drama.verstallious.com"},{"url":"http://writing.geometry.physics.library.drama.verbavatz.org","category":"fortiguard","host":"writing.geometry.physics.library.drama.verbavatz.org"},{"url":"http://classroom.algebra.campus.studying.math.videoteka.xyz","category":"fortiguard","host":"classroom.algebra.campus.studying.math.videoteka.xyz"},{"url":"http://homework.drama.geometry.algebra.biology.vcoach.com.br","category":"fortiguard","host":"homework.drama.geometry.algebra.biology.vcoach.com.br"},{"url":"http://assignment.chemistry.programming.learning.computer.vivafmiasi.ro","category":"fortiguard","host":"assignment.chemistry.programming.learning.computer.vivafmiasi.ro"},{"url":"http://biology.student.writing.learning.music.yagyaprasad.com.np","category":"fortiguard","host":"biology.student.writing.learning.music.yagyaprasad.com.np"},{"url":"http://literature.learning.writing.library.engineering.vidalinux.org","category":"fortiguard","host":"literature.learning.writing.library.engineering.vidalinux.org"},{"url":"http://seminar.grammar.programming.literature.biology.katspencer.us","category":"fortiguard","host":"seminar.grammar.programming.literature.biology.katspencer.us"},{"url":"http://writing.engineering.computer.classroom.calculus.retrolegends.com","category":"fortiguard","host":"writing.engineering.computer.classroom.calculus.retrolegends.com"},{"url":"http://engineering.math.biology.writing.geometry.estudiosintegrales.com.ar","category":"fortiguard","host":"engineering.math.biology.writing.geometry.estudiosintegrales.com.ar"},{"url":"http://technology.english.homework.reading.physics.retrolegends.com","category":"fortiguard","host":"technology.english.homework.reading.physics.retrolegends.com"},{"url":"http://science.lecture.learning.chemistry.student.siamect.com","category":"fortiguard","host":"science.lecture.learning.chemistry.student.siamect.com"},{"url":"http://math.physics.geography.art.engineering.ricotta.co.uk","category":"fortiguard","host":"math.physics.geography.art.engineering.ricotta.co.uk"},{"url":"http://lecture.physics.campus.vocabulary.engineering.katspencer.us","category":"fortiguard","host":"lecture.physics.campus.vocabulary.engineering.katspencer.us"},{"url":"http://homework.studying.learning.literature.seminar.absalt.com","category":"fortiguard","host":"homework.studying.learning.literature.seminar.absalt.com"},{"url":"http://history.computer.student.grammar.art.estudiosintegrales.com.ar","category":"fortiguard","host":"history.computer.student.grammar.art.estudiosintegrales.com.ar"},{"url":"http://grammar.student.campus.history.programming.retrolegends.com","category":"fortiguard","host":"grammar.student.campus.history.programming.retrolegends.com"},{"url":"http://teacher.learning.grammar.homework.lecture.absalt.com","category":"fortiguard","host":"teacher.learning.grammar.homework.lecture.absalt.com"},{"url":"http://learning.math.physics.literature.reading.katspencer.us","category":"fortiguard","host":"learning.math.physics.literature.reading.katspencer.us"},{"url":"http://algebra.music.studying.learning.technology.ricotta.co.uk","category":"fortiguard","host":"algebra.music.studying.learning.technology.ricotta.co.uk"},{"url":"http://algebra.classroom.math.literature.physics.siamect.com","category":"fortiguard","host":"algebra.classroom.math.literature.physics.siamect.com"},{"url":"http://classroom.music.geography.biology.learning.estudiosintegrales.com.ar","category":"fortiguard","host":"classroom.music.geography.biology.learning.estudiosintegrales.com.ar"},{"url":"http://programming.library.geometry.engineering.history.absalt.com","category":"fortiguard","host":"programming.library.geometry.engineering.history.absalt.com"},{"url":"http://literature.classroom.history.math.algebra.katspencer.us","category":"fortiguard","host":"literature.classroom.history.math.algebra.katspencer.us"},{"url":"http://geography.lecture.computer.algebra.technology.siamect.com","category":"fortiguard","host":"geography.lecture.computer.algebra.technology.siamect.com"},{"url":"http://assignment.computer.calculus.library.geometry.ricotta.co.uk","category":"fortiguard","host":"assignment.computer.calculus.library.geometry.ricotta.co.uk"},{"url":"http://student.calculus.studying.math.physics.retrolegends.com","category":"fortiguard","host":"student.calculus.studying.math.physics.retrolegends.com"},{"url":"http://chemistry.homework.history.drama.library.estudiosintegrales.com.ar","category":"fortiguard","host":"chemistry.homework.history.drama.library.estudiosintegrales.com.ar"},{"url":"http://classroom.geography.calculus.student.homework.absalt.com","category":"fortiguard","host":"classroom.geography.calculus.student.homework.absalt.com"},{"url":"http://technology.reading.studying.classroom.calculus.katspencer.us","category":"fortiguard","host":"technology.reading.studying.classroom.calculus.katspencer.us"},{"url":"http://computer.math.algebra.science.physics.siamect.com","category":"fortiguard","host":"computer.math.algebra.science.physics.siamect.com"},{"url":"http://drama.history.art.studying.science.ricotta.co.uk","category":"fortiguard","host":"drama.history.art.studying.science.ricotta.co.uk"},{"url":"http://engineering.grammar.assignment.chemistry.english.retrolegends.com","category":"fortiguard","host":"engineering.grammar.assignment.chemistry.english.retrolegends.com"},{"url":"http://learning.chemistry.studying.student.geometry.absalt.com","category":"fortiguard","host":"learning.chemistry.studying.student.geometry.absalt.com"},{"url":"http://reading.computer.algebra.studying.history.estudiosintegrales.com.ar","category":"fortiguard","host":"reading.computer.algebra.studying.history.estudiosintegrales.com.ar"},{"url":"http://chemistry.calculus.campus.reading.project.siamect.com","category":"fortiguard","host":"chemistry.calculus.campus.reading.project.siamect.com"},{"url":"http://reading.seminar.math.learning.grammar.ricotta.co.uk","category":"fortiguard","host":"reading.seminar.math.learning.grammar.ricotta.co.uk"},{"url":"http://literature.science.student.programming.geography.vinagresantos.eu","category":"gaggle","host":"literature.science.student.programming.geography.vinagresantos.eu"},{"url":"http://studying.learning.computer.literature.seminar.aedifice.net","category":"gaggle","host":"studying.learning.computer.literature.seminar.aedifice.net"},{"url":"http://science.biology.campus.library.teacher.randomfuckingshitidontcareabout.com","category":"gaggle","host":"science.biology.campus.library.teacher.randomfuckingshitidontcareabout.com"},{"url":"http://grammar.engineering.chemistry.programming.drama.londonwhiteeagles.com","category":"gaggle","host":"grammar.engineering.chemistry.programming.drama.londonwhiteeagles.com"},{"url":"http://art.computer.learning.english.classroom.sisepe.com.ar","category":"gaggle","host":"art.computer.learning.english.classroom.sisepe.com.ar"},{"url":"http://grammar.homework.programming.science.engineering.cavnicar.eu","category":"gaggle","host":"grammar.homework.programming.science.engineering.cavnicar.eu"},{"url":"http://homework.chemistry.algebra.seminar.music.calhounfamily.us","category":"gaggle","host":"homework.chemistry.algebra.seminar.music.calhounfamily.us"},{"url":"http://programming.algebra.assignment.computer.writing.el-sombra.com.ar","category":"gaggle","host":"programming.algebra.assignment.computer.writing.el-sombra.com.ar"},{"url":"http://science.english.learning.classroom.teacher.bleuvanille.com","category":"gaggle","host":"science.english.learning.classroom.teacher.bleuvanille.com"},{"url":"http://english.chemistry.grammar.studying.seminar.ksideks.com","category":"gaggle","host":"english.chemistry.grammar.studying.seminar.ksideks.com"},{"url":"http://english.physics.biology.math.art.tectonica.cl","category":"gaggle","host":"english.physics.biology.math.art.tectonica.cl"},{"url":"http://music.project.technology.assignment.biology.familjenwidegren.se","category":"gaggle","host":"music.project.technology.assignment.biology.familjenwidegren.se"},{"url":"http://physics.chemistry.writing.computer.calculus.lindhesidan.se","category":"gaggle","host":"physics.chemistry.writing.computer.calculus.lindhesidan.se"},{"url":"http://assignment.literature.writing.physics.drama.itsupportessentials.com","category":"gaggle","host":"assignment.literature.writing.physics.drama.itsupportessentials.com"},{"url":"http://geography.lecture.classroom.homework.art.gorichev.com","category":"gaggle","host":"geography.lecture.classroom.homework.art.gorichev.com"},{"url":"http://learning.seminar.programming.engineering.history.horzdev.net","category":"gaggle","host":"learning.seminar.programming.engineering.history.horzdev.net"},{"url":"http://physics.chemistry.computer.classroom.english.tectonica.cl","category":"gaggle","host":"physics.chemistry.computer.classroom.english.tectonica.cl"},{"url":"http://drama.classroom.grammar.student.writing.familjenwidegren.se","category":"gaggle","host":"drama.classroom.grammar.student.writing.familjenwidegren.se"},{"url":"http://teacher.literature.classroom.engineering.music.lindhesidan.se","category":"gaggle","host":"teacher.literature.classroom.engineering.music.lindhesidan.se"},{"url":"http://chemistry.technology.assignment.literature.student.horzdev.net","category":"gaggle","host":"chemistry.technology.assignment.literature.student.horzdev.net"},{"url":"http://biology.grammar.project.studying.classroom.itsupportessentials.com","category":"gaggle","host":"biology.grammar.project.studying.classroom.itsupportessentials.com"},{"url":"http://music.drama.technology.science.student.gorichev.com","category":"gaggle","host":"music.drama.technology.science.student.gorichev.com"},{"url":"http://geometry.teacher.campus.literature.physics.lindhesidan.se","category":"gaggle","host":"geometry.teacher.campus.literature.physics.lindhesidan.se"},{"url":"http://studying.writing.reading.grammar.geometry.tectonica.cl","category":"gaggle","host":"studying.writing.reading.grammar.geometry.tectonica.cl"},{"url":"http://technology.history.student.calculus.science.familjenwidegren.se","category":"gaggle","host":"technology.history.student.calculus.science.familjenwidegren.se"},{"url":"http://studying.writing.campus.seminar.geography.itsupportessentials.com","category":"gaggle","host":"studying.writing.campus.seminar.geography.itsupportessentials.com"},{"url":"http://homework.algebra.biology.campus.geography.gorichev.com","category":"gaggle","host":"homework.algebra.biology.campus.geography.gorichev.com"},{"url":"http://grammar.history.classroom.lecture.homework.tectonica.cl","category":"gaggle","host":"grammar.history.classroom.lecture.homework.tectonica.cl"},{"url":"http://grammar.history.classroom.reading.library.gorichev.com","category":"gaggle","host":"grammar.history.classroom.reading.library.gorichev.com"},{"url":"http://lecture.algebra.learning.chemistry.literature.familjenwidegren.se","category":"gaggle","host":"lecture.algebra.learning.chemistry.literature.familjenwidegren.se"},{"url":"http://reading.art.geography.assignment.programming.horzdev.net","category":"gaggle","host":"reading.art.geography.assignment.programming.horzdev.net"},{"url":"http://algebra.library.vocabulary.lecture.chemistry.itsupportessentials.com","category":"gaggle","host":"algebra.library.vocabulary.lecture.chemistry.itsupportessentials.com"},{"url":"http://campus.calculus.assignment.lecture.geography.lindhesidan.se","category":"gaggle","host":"campus.calculus.assignment.lecture.geography.lindhesidan.se"},{"url":"http://student.classroom.calculus.art.science.tectonica.cl","category":"gaggle","host":"student.classroom.calculus.art.science.tectonica.cl"},{"url":"http://algebra.biology.technology.seminar.reading.familjenwidegren.se","category":"gaggle","host":"algebra.biology.technology.seminar.reading.familjenwidegren.se"},{"url":"http://student.calculus.library.computer.learning.gorichev.com","category":"gaggle","host":"student.calculus.library.computer.learning.gorichev.com"},{"url":"http://english.literature.engineering.campus.calculus.itsupportessentials.com","category":"gaggle","host":"english.literature.engineering.campus.calculus.itsupportessentials.com"},{"url":"http://math.geometry.teacher.studying.project.horzdev.net","category":"gaggle","host":"math.geometry.teacher.studying.project.horzdev.net"},{"url":"http://calculus.studying.music.computer.engineering.lindhesidan.se","category":"gaggle","host":"calculus.studying.music.computer.engineering.lindhesidan.se"},{"url":"http://computer.campus.project.lecture.engineering.horzdev.net","category":"gaggle","host":"computer.campus.project.lecture.engineering.horzdev.net"},{"url":"http://studying.teacher.calculus.student.english.indiancoins.com","category":"goguardian","host":"studying.teacher.calculus.student.english.indiancoins.com"},{"url":"http://drama.assignment.reading.computer.biology.barellagirl.com","category":"goguardian","host":"drama.assignment.reading.computer.biology.barellagirl.com"},{"url":"http://vocabulary.classroom.biology.lecture.math.thenookfactory.com","category":"goguardian","host":"vocabulary.classroom.biology.lecture.math.thenookfactory.com"},{"url":"http://english.algebra.biology.geometry.homework.offgamer.com.my","category":"goguardian","host":"english.algebra.biology.geometry.homework.offgamer.com.my"},{"url":"http://history.math.geometry.english.teacher.babypos.hk","category":"goguardian","host":"history.math.geometry.english.teacher.babypos.hk"},{"url":"http://drama.learning.science.vocabulary.lecture.lastarria.cl","category":"goguardian","host":"drama.learning.science.vocabulary.lecture.lastarria.cl"},{"url":"http://math.art.technology.drama.assignment.babypos.hk","category":"goguardian","host":"math.art.technology.drama.assignment.babypos.hk"},{"url":"http://english.project.teacher.chemistry.classroom.edgarskitespot.co.za","category":"goguardian","host":"english.project.teacher.chemistry.classroom.edgarskitespot.co.za"},{"url":"http://chemistry.vocabulary.homework.art.seminar.nothingbox.rocks","category":"goguardian","host":"chemistry.vocabulary.homework.art.seminar.nothingbox.rocks"},{"url":"http://math.studying.writing.assignment.music.aletiatours.com","category":"goguardian","host":"math.studying.writing.assignment.music.aletiatours.com"},{"url":"http://science.teacher.assignment.physics.homework.shatrughansingh.com.np","category":"goguardian","host":"science.teacher.assignment.physics.homework.shatrughansingh.com.np"},{"url":"http://library.literature.geometry.student.project.mwbread.com","category":"goguardian","host":"library.literature.geometry.student.project.mwbread.com"},{"url":"http://biology.engineering.classroom.homework.learning.tozsugianto.com","category":"goguardian","host":"biology.engineering.classroom.homework.learning.tozsugianto.com"},{"url":"http://computer.project.technology.assignment.studying.mendozafutura.ar","category":"goguardian","host":"computer.project.technology.assignment.studying.mendozafutura.ar"},{"url":"http://algebra.english.technology.calculus.physics.turner-bianca.pt","category":"goguardian","host":"algebra.english.technology.calculus.physics.turner-bianca.pt"},{"url":"http://geography.vocabulary.calculus.computer.engineering.majatanzt.ch","category":"goguardian","host":"geography.vocabulary.calculus.computer.engineering.majatanzt.ch"},{"url":"http://assignment.seminar.learning.biology.algebra.shatrughansingh.com.np","category":"goguardian","host":"assignment.seminar.learning.biology.algebra.shatrughansingh.com.np"},{"url":"http://engineering.library.physics.grammar.history.mwbread.com","category":"goguardian","host":"engineering.library.physics.grammar.history.mwbread.com"},{"url":"http://classroom.vocabulary.geography.engineering.studying.tozsugianto.com","category":"goguardian","host":"classroom.vocabulary.geography.engineering.studying.tozsugianto.com"},{"url":"http://computer.seminar.project.teacher.homework.majatanzt.ch","category":"goguardian","host":"computer.seminar.project.teacher.homework.majatanzt.ch"},{"url":"http://classroom.homework.geography.reading.math.turner-bianca.pt","category":"goguardian","host":"classroom.homework.geography.reading.math.turner-bianca.pt"},{"url":"http://vocabulary.art.reading.music.biology.mendozafutura.ar","category":"goguardian","host":"vocabulary.art.reading.music.biology.mendozafutura.ar"},{"url":"http://computer.math.music.studying.writing.shatrughansingh.com.np","category":"goguardian","host":"computer.math.music.studying.writing.shatrughansingh.com.np"},{"url":"http://technology.programming.literature.grammar.biology.tozsugianto.com","category":"goguardian","host":"technology.programming.literature.grammar.biology.tozsugianto.com"},{"url":"http://chemistry.math.computer.grammar.classroom.mwbread.com","category":"goguardian","host":"chemistry.math.computer.grammar.classroom.mwbread.com"},{"url":"http://technology.grammar.homework.english.geography.majatanzt.ch","category":"goguardian","host":"technology.grammar.homework.english.geography.majatanzt.ch"},{"url":"http://drama.geography.algebra.art.vocabulary.mendozafutura.ar","category":"goguardian","host":"drama.geography.algebra.art.vocabulary.mendozafutura.ar"},{"url":"http://writing.english.classroom.studying.engineering.turner-bianca.pt","category":"goguardian","host":"writing.english.classroom.studying.engineering.turner-bianca.pt"},{"url":"http://homework.learning.history.library.physics.majatanzt.ch","category":"goguardian","host":"homework.learning.history.library.physics.majatanzt.ch"},{"url":"http://geography.math.engineering.computer.literature.mwbread.com","category":"goguardian","host":"geography.math.engineering.computer.literature.mwbread.com"},{"url":"http://physics.learning.classroom.math.project.tozsugianto.com","category":"goguardian","host":"physics.learning.classroom.math.project.tozsugianto.com"},{"url":"http://learning.library.drama.english.programming.shatrughansingh.com.np","category":"goguardian","host":"learning.library.drama.english.programming.shatrughansingh.com.np"},{"url":"http://vocabulary.literature.drama.science.art.mendozafutura.ar","category":"goguardian","host":"vocabulary.literature.drama.science.art.mendozafutura.ar"},{"url":"http://geometry.classroom.writing.grammar.science.turner-bianca.pt","category":"goguardian","host":"geometry.classroom.writing.grammar.science.turner-bianca.pt"},{"url":"http://drama.algebra.library.assignment.chemistry.majatanzt.ch","category":"goguardian","host":"drama.algebra.library.assignment.chemistry.majatanzt.ch"},{"url":"http://technology.science.classroom.vocabulary.assignment.mwbread.com","category":"goguardian","host":"technology.science.classroom.vocabulary.assignment.mwbread.com"},{"url":"http://library.teacher.music.history.homework.tozsugianto.com","category":"goguardian","host":"library.teacher.music.history.homework.tozsugianto.com"},{"url":"http://engineering.reading.assignment.vocabulary.learning.shatrughansingh.com.np","category":"goguardian","host":"engineering.reading.assignment.vocabulary.learning.shatrughansingh.com.np"},{"url":"http://programming.algebra.classroom.drama.calculus.mendozafutura.ar","category":"goguardian","host":"programming.algebra.classroom.drama.calculus.mendozafutura.ar"},{"url":"http://computer.learning.seminar.algebra.campus.turner-bianca.pt","category":"goguardian","host":"computer.learning.seminar.algebra.campus.turner-bianca.pt"},{"url":"http://algebra.music.vocabulary.reading.computer.zhuhailong.de","category":"iboss","host":"algebra.music.vocabulary.reading.computer.zhuhailong.de"},{"url":"http://chemistry.student.history.programming.computer.tait.com.ar","category":"iboss","host":"chemistry.student.history.programming.computer.tait.com.ar"},{"url":"http://campus.computer.technology.engineering.physics.jhanssen.org","category":"iboss","host":"campus.computer.technology.engineering.physics.jhanssen.org"},{"url":"http://art.learning.geography.chemistry.engineering.paulbirch.se","category":"iboss","host":"art.learning.geography.chemistry.engineering.paulbirch.se"},{"url":"http://classroom.literature.seminar.math.writing.samerin.com","category":"iboss","host":"classroom.literature.seminar.math.writing.samerin.com"},{"url":"http://classroom.math.library.literature.geography.turtlesoft.net","category":"iboss","host":"classroom.math.library.literature.geography.turtlesoft.net"},{"url":"http://music.chemistry.lecture.seminar.literature.encoregrouppr.com","category":"iboss","host":"music.chemistry.lecture.seminar.literature.encoregrouppr.com"},{"url":"http://student.physics.drama.chemistry.geography.whereandhow.cl","category":"iboss","host":"student.physics.drama.chemistry.geography.whereandhow.cl"},{"url":"http://engineering.classroom.learning.writing.reading.xstonesurfaces.com","category":"iboss","host":"engineering.classroom.learning.writing.reading.xstonesurfaces.com"},{"url":"http://music.physics.student.technology.computer.omisinaloa.org","category":"iboss","host":"music.physics.student.technology.computer.omisinaloa.org"},{"url":"http://biology.homework.lecture.calculus.technology.bassettsystems.net","category":"iboss","host":"biology.homework.lecture.calculus.technology.bassettsystems.net"},{"url":"http://engineering.technology.seminar.science.library.grgarjun.com.np","category":"iboss","host":"engineering.technology.seminar.science.library.grgarjun.com.np"},{"url":"http://lecture.music.physics.seminar.art.shalgan.io","category":"iboss","host":"lecture.music.physics.seminar.art.shalgan.io"},{"url":"http://geometry.lecture.technology.project.science.craigsho.me","category":"iboss","host":"geometry.lecture.technology.project.science.craigsho.me"},{"url":"http://library.student.geometry.technology.campus.riteshp.com.np","category":"iboss","host":"library.student.geometry.technology.campus.riteshp.com.np"},{"url":"http://chemistry.homework.project.physics.technology.net-2-sms.com","category":"iboss","host":"chemistry.homework.project.physics.technology.net-2-sms.com"},{"url":"http://music.project.assignment.art.physics.bassettsystems.net","category":"iboss","host":"music.project.assignment.art.physics.bassettsystems.net"},{"url":"http://history.studying.algebra.engineering.computer.grgarjun.com.np","category":"iboss","host":"history.studying.algebra.engineering.computer.grgarjun.com.np"},{"url":"http://campus.teacher.geometry.programming.writing.shalgan.io","category":"iboss","host":"campus.teacher.geometry.programming.writing.shalgan.io"},{"url":"http://chemistry.seminar.lecture.engineering.music.craigsho.me","category":"iboss","host":"chemistry.seminar.lecture.engineering.music.craigsho.me"},{"url":"http://reading.literature.vocabulary.chemistry.project.riteshp.com.np","category":"iboss","host":"reading.literature.vocabulary.chemistry.project.riteshp.com.np"},{"url":"http://library.geography.math.physics.algebra.net-2-sms.com","category":"iboss","host":"library.geography.math.physics.algebra.net-2-sms.com"},{"url":"http://programming.project.geometry.art.geography.grgarjun.com.np","category":"iboss","host":"programming.project.geometry.art.geography.grgarjun.com.np"},{"url":"http://engineering.drama.library.science.writing.bassettsystems.net","category":"iboss","host":"engineering.drama.library.science.writing.bassettsystems.net"},{"url":"http://algebra.campus.writing.literature.studying.shalgan.io","category":"iboss","host":"algebra.campus.writing.literature.studying.shalgan.io"},{"url":"http://teacher.library.drama.geometry.lecture.riteshp.com.np","category":"iboss","host":"teacher.library.drama.geometry.lecture.riteshp.com.np"},{"url":"http://grammar.geometry.computer.studying.chemistry.craigsho.me","category":"iboss","host":"grammar.geometry.computer.studying.chemistry.craigsho.me"},{"url":"http://literature.teacher.reading.calculus.classroom.net-2-sms.com","category":"iboss","host":"literature.teacher.reading.calculus.classroom.net-2-sms.com"},{"url":"http://art.english.grammar.algebra.drama.bassettsystems.net","category":"iboss","host":"art.english.grammar.algebra.drama.bassettsystems.net"},{"url":"http://biology.drama.calculus.seminar.chemistry.riteshp.com.np","category":"iboss","host":"biology.drama.calculus.seminar.chemistry.riteshp.com.np"},{"url":"http://grammar.chemistry.student.lecture.project.shalgan.io","category":"iboss","host":"grammar.chemistry.student.lecture.project.shalgan.io"},{"url":"http://lecture.grammar.library.history.biology.grgarjun.com.np","category":"iboss","host":"lecture.grammar.library.history.biology.grgarjun.com.np"},{"url":"http://student.learning.history.computer.engineering.craigsho.me","category":"iboss","host":"student.learning.history.computer.engineering.craigsho.me"},{"url":"http://art.seminar.geometry.calculus.history.net-2-sms.com","category":"iboss","host":"art.seminar.geometry.calculus.history.net-2-sms.com"},{"url":"http://writing.programming.studying.science.reading.bassettsystems.net","category":"iboss","host":"writing.programming.studying.science.reading.bassettsystems.net"},{"url":"http://programming.vocabulary.chemistry.music.literature.riteshp.com.np","category":"iboss","host":"programming.vocabulary.chemistry.music.literature.riteshp.com.np"},{"url":"http://history.classroom.chemistry.english.campus.shalgan.io","category":"iboss","host":"history.classroom.chemistry.english.campus.shalgan.io"},{"url":"http://lecture.english.drama.classroom.chemistry.grgarjun.com.np","category":"iboss","host":"lecture.english.drama.classroom.chemistry.grgarjun.com.np"},{"url":"http://engineering.student.programming.writing.learning.net-2-sms.com","category":"iboss","host":"engineering.student.programming.writing.learning.net-2-sms.com"},{"url":"http://geography.computer.programming.project.campus.craigsho.me","category":"iboss","host":"geography.computer.programming.project.campus.craigsho.me"},{"url":"http://art.grammar.literature.geometry.lecture.eltallerdelaratita.com","category":"lightspeed","host":"art.grammar.literature.geometry.lecture.eltallerdelaratita.com"},{"url":"http://art.drama.chemistry.seminar.engineering.asunim.com.tr","category":"lightspeed","host":"art.drama.chemistry.seminar.engineering.asunim.com.tr"},{"url":"http://biology.engineering.vocabulary.student.technology.uralstalker.ru","category":"lightspeed","host":"biology.engineering.vocabulary.student.technology.uralstalker.ru"},{"url":"http://teacher.lecture.vocabulary.project.homework.liktin.hk","category":"lightspeed","host":"teacher.lecture.vocabulary.project.homework.liktin.hk"},{"url":"http://physics.teacher.engineering.calculus.music.npoleninetz.ru","category":"lightspeed","host":"physics.teacher.engineering.calculus.music.npoleninetz.ru"},{"url":"http://math.technology.library.literature.classroom.shedevr.org.ru","category":"lightspeed","host":"math.technology.library.literature.classroom.shedevr.org.ru"},{"url":"http://english.assignment.art.physics.programming.energy-save.ro","category":"lightspeed","host":"english.assignment.art.physics.programming.energy-save.ro"},{"url":"http://science.student.assignment.chemistry.lecture.installgentoo.com","category":"lightspeed","host":"science.student.assignment.chemistry.lecture.installgentoo.com"},{"url":"http://drama.science.teacher.grammar.project.albrightscycling.com","category":"lightspeed","host":"drama.science.teacher.grammar.project.albrightscycling.com"},{"url":"http://geometry.studying.assignment.biology.seminar.incatel.cl","category":"lightspeed","host":"geometry.studying.assignment.biology.seminar.incatel.cl"},{"url":"http://teacher.physics.vocabulary.grammar.literature.fit123.ru","category":"linewize","host":"teacher.physics.vocabulary.grammar.literature.fit123.ru"},{"url":"http://writing.assignment.teacher.classroom.music.psamson.com","category":"linewize","host":"writing.assignment.teacher.classroom.music.psamson.com"},{"url":"http://physics.computer.biology.seminar.homework.eq2village.org","category":"linewize","host":"physics.computer.biology.seminar.homework.eq2village.org"},{"url":"http://student.teacher.studying.programming.lecture.norbertdehmke.com","category":"linewize","host":"student.teacher.studying.programming.lecture.norbertdehmke.com"},{"url":"http://homework.student.english.engineering.grammar.hberlin.de","category":"linewize","host":"homework.student.english.engineering.grammar.hberlin.de"},{"url":"http://lecture.learning.calculus.english.technology.madetoinfluence.org","category":"linewize","host":"lecture.learning.calculus.english.technology.madetoinfluence.org"},{"url":"http://art.studying.literature.lecture.technology.goldis.com.ar","category":"linewize","host":"art.studying.literature.lecture.technology.goldis.com.ar"},{"url":"http://project.geometry.computer.algebra.classroom.memarica.ir","category":"linewize","host":"project.geometry.computer.algebra.classroom.memarica.ir"},{"url":"http://classroom.programming.studying.music.physics.masfar.my","category":"linewize","host":"classroom.programming.studying.music.physics.masfar.my"},{"url":"http://music.geography.studying.chemistry.literature.anildhakal.com.np","category":"linewize","host":"music.geography.studying.chemistry.literature.anildhakal.com.np"},{"url":"http://classroom.drama.homework.technology.writing.quattro.net.ru","category":"linewize","host":"classroom.drama.homework.technology.writing.quattro.net.ru"},{"url":"http://lecture.seminar.music.literature.teacher.minimalcitymaps.com","category":"linewize","host":"lecture.seminar.music.literature.teacher.minimalcitymaps.com"},{"url":"http://english.reading.vocabulary.science.biology.thevideobay.org","category":"linewize","host":"english.reading.vocabulary.science.biology.thevideobay.org"},{"url":"http://computer.drama.campus.lecture.assignment.prismaphonik.ca","category":"linewize","host":"computer.drama.campus.lecture.assignment.prismaphonik.ca"},{"url":"http://drama.homework.technology.teacher.campus.serviciosit.com.ar","category":"linewize","host":"drama.homework.technology.teacher.campus.serviciosit.com.ar"},{"url":"http://biology.calculus.homework.project.music.oxsec.com.mx","category":"linewize","host":"biology.calculus.homework.project.music.oxsec.com.mx"},{"url":"http://history.lecture.reading.art.vocabulary.quattro.net.ru","category":"linewize","host":"history.lecture.reading.art.vocabulary.quattro.net.ru"},{"url":"http://vocabulary.lecture.art.algebra.literature.serviciosit.com.ar","category":"linewize","host":"vocabulary.lecture.art.algebra.literature.serviciosit.com.ar"},{"url":"http://homework.programming.music.english.physics.thevideobay.org","category":"linewize","host":"homework.programming.music.english.physics.thevideobay.org"},{"url":"http://history.drama.biology.library.algebra.prismaphonik.ca","category":"linewize","host":"history.drama.biology.library.algebra.prismaphonik.ca"},{"url":"http://student.engineering.reading.calculus.seminar.minimalcitymaps.com","category":"linewize","host":"student.engineering.reading.calculus.seminar.minimalcitymaps.com"},{"url":"http://engineering.programming.teacher.library.geometry.oxsec.com.mx","category":"linewize","host":"engineering.programming.teacher.library.geometry.oxsec.com.mx"},{"url":"http://teacher.lecture.engineering.english.science.quattro.net.ru","category":"linewize","host":"teacher.lecture.engineering.english.science.quattro.net.ru"},{"url":"http://classroom.science.seminar.engineering.math.thevideobay.org","category":"linewize","host":"classroom.science.seminar.engineering.math.thevideobay.org"},{"url":"http://physics.history.seminar.geometry.learning.minimalcitymaps.com","category":"linewize","host":"physics.history.seminar.geometry.learning.minimalcitymaps.com"},{"url":"http://art.music.english.calculus.literature.serviciosit.com.ar","category":"linewize","host":"art.music.english.calculus.literature.serviciosit.com.ar"},{"url":"http://project.vocabulary.student.art.programming.prismaphonik.ca","category":"linewize","host":"project.vocabulary.student.art.programming.prismaphonik.ca"},{"url":"http://library.project.physics.grammar.reading.oxsec.com.mx","category":"linewize","host":"library.project.physics.grammar.reading.oxsec.com.mx"},{"url":"http://studying.grammar.homework.calculus.writing.thevideobay.org","category":"linewize","host":"studying.grammar.homework.calculus.writing.thevideobay.org"},{"url":"http://geometry.homework.programming.literature.chemistry.minimalcitymaps.com","category":"linewize","host":"geometry.homework.programming.literature.chemistry.minimalcitymaps.com"},{"url":"http://vocabulary.biology.technology.classroom.seminar.prismaphonik.ca","category":"linewize","host":"vocabulary.biology.technology.classroom.seminar.prismaphonik.ca"},{"url":"http://chemistry.assignment.studying.english.writing.serviciosit.com.ar","category":"linewize","host":"chemistry.assignment.studying.english.writing.serviciosit.com.ar"},{"url":"http://math.lecture.history.grammar.art.quattro.net.ru","category":"linewize","host":"math.lecture.history.grammar.art.quattro.net.ru"},{"url":"http://library.english.music.seminar.writing.oxsec.com.mx","category":"linewize","host":"library.english.music.seminar.writing.oxsec.com.mx"},{"url":"http://assignment.algebra.teacher.campus.math.thevideobay.org","category":"linewize","host":"assignment.algebra.teacher.campus.math.thevideobay.org"},{"url":"http://classroom.assignment.drama.studying.writing.minimalcitymaps.com","category":"linewize","host":"classroom.assignment.drama.studying.writing.minimalcitymaps.com"},{"url":"http://physics.reading.art.literature.studying.prismaphonik.ca","category":"linewize","host":"physics.reading.art.literature.studying.prismaphonik.ca"},{"url":"http://classroom.drama.music.vocabulary.reading.serviciosit.com.ar","category":"linewize","host":"classroom.drama.music.vocabulary.reading.serviciosit.com.ar"},{"url":"http://classroom.geometry.calculus.drama.english.quattro.net.ru","category":"linewize","host":"classroom.geometry.calculus.drama.english.quattro.net.ru"},{"url":"http://biology.programming.seminar.campus.engineering.oxsec.com.mx","category":"linewize","host":"biology.programming.seminar.campus.engineering.oxsec.com.mx"},{"url":"http://assignment.library.grammar.lecture.teacher.modburypress.com.au","category":"palo","host":"assignment.library.grammar.lecture.teacher.modburypress.com.au"},{"url":"http://history.library.learning.writing.campus.martynsimm.com","category":"palo","host":"history.library.learning.writing.campus.martynsimm.com"},{"url":"http://studying.homework.vocabulary.reading.classroom.dnsear.com","category":"palo","host":"studying.homework.vocabulary.reading.classroom.dnsear.com"},{"url":"http://vocabulary.english.campus.drama.assignment.jron.es","category":"palo","host":"vocabulary.english.campus.drama.assignment.jron.es"},{"url":"http://writing.assignment.technology.literature.math.bullestapisrouge.ca","category":"palo","host":"writing.assignment.technology.literature.math.bullestapisrouge.ca"},{"url":"http://history.lecture.campus.literature.reading.modburypress.com.au","category":"palo","host":"history.lecture.campus.literature.reading.modburypress.com.au"},{"url":"http://project.biology.geometry.grammar.geography.dnsear.com","category":"palo","host":"project.biology.geometry.grammar.geography.dnsear.com"},{"url":"http://library.art.classroom.music.grammar.martynsimm.com","category":"palo","host":"library.art.classroom.music.grammar.martynsimm.com"},{"url":"http://algebra.grammar.learning.seminar.studying.jron.es","category":"palo","host":"algebra.grammar.learning.seminar.studying.jron.es"},{"url":"http://english.project.calculus.music.literature.bullestapisrouge.ca","category":"palo","host":"english.project.calculus.music.literature.bullestapisrouge.ca"},{"url":"http://engineering.literature.seminar.teacher.studying.modburypress.com.au","category":"palo","host":"engineering.literature.seminar.teacher.studying.modburypress.com.au"},{"url":"http://geography.drama.calculus.student.library.dnsear.com","category":"palo","host":"geography.drama.calculus.student.library.dnsear.com"},{"url":"http://science.vocabulary.reading.english.assignment.bullestapisrouge.ca","category":"palo","host":"science.vocabulary.reading.english.assignment.bullestapisrouge.ca"},{"url":"http://math.art.geography.science.reading.martynsimm.com","category":"palo","host":"math.art.geography.science.reading.martynsimm.com"},{"url":"http://math.literature.studying.chemistry.seminar.jron.es","category":"palo","host":"math.literature.studying.chemistry.seminar.jron.es"},{"url":"http://assignment.biology.student.physics.geometry.martynsimm.com","category":"palo","host":"assignment.biology.student.physics.geometry.martynsimm.com"},{"url":"http://chemistry.physics.algebra.literature.science.bullestapisrouge.ca","category":"palo","host":"chemistry.physics.algebra.literature.science.bullestapisrouge.ca"},{"url":"http://music.technology.seminar.programming.studying.jron.es","category":"palo","host":"music.technology.seminar.programming.studying.jron.es"},{"url":"http://computer.seminar.studying.library.homework.dnsear.com","category":"palo","host":"computer.seminar.studying.library.homework.dnsear.com"},{"url":"http://writing.reading.science.calculus.teacher.modburypress.com.au","category":"palo","host":"writing.reading.science.calculus.teacher.modburypress.com.au"},{"url":"http://seminar.student.music.reading.learning.scuolaitalianadelloro.cl","category":"palo","host":"seminar.student.music.reading.learning.scuolaitalianadelloro.cl"},{"url":"http://history.grammar.music.lecture.geometry.martynsimm.com","category":"palo","host":"history.grammar.music.lecture.geometry.martynsimm.com"},{"url":"http://geography.drama.learning.student.grammar.bullestapisrouge.ca","category":"palo","host":"geography.drama.learning.student.grammar.bullestapisrouge.ca"},{"url":"http://music.teacher.english.geometry.algebra.jron.es","category":"palo","host":"music.teacher.english.geometry.algebra.jron.es"},{"url":"http://biology.vocabulary.library.english.chemistry.dnsear.com","category":"palo","host":"biology.vocabulary.library.english.chemistry.dnsear.com"},{"url":"http://music.student.drama.technology.engineering.modburypress.com.au","category":"palo","host":"music.student.drama.technology.engineering.modburypress.com.au"},{"url":"http://music.geography.geometry.english.technology.scuolaitalianadelloro.cl","category":"palo","host":"music.geography.geometry.english.technology.scuolaitalianadelloro.cl"},{"url":"http://seminar.lecture.drama.grammar.project.scuolaitalianadelloro.cl","category":"palo","host":"seminar.lecture.drama.grammar.project.scuolaitalianadelloro.cl"},{"url":"http://chemistry.learning.library.geography.homework.scuolaitalianadelloro.cl","category":"palo","host":"chemistry.learning.library.geography.homework.scuolaitalianadelloro.cl"},{"url":"http://library.campus.student.art.engineering.scuolaitalianadelloro.cl","category":"palo","host":"library.campus.student.art.engineering.scuolaitalianadelloro.cl"},{"url":"http://lecture.art.algebra.reading.drama.sandhyakhand.com.np","category":"securly","host":"lecture.art.algebra.reading.drama.sandhyakhand.com.np"},{"url":"http://math.geometry.campus.library.student.molnarjozsias.ro","category":"securly","host":"math.geometry.campus.library.student.molnarjozsias.ro"},{"url":"http://literature.history.engineering.classroom.student.andresen.mx","category":"securly","host":"literature.history.engineering.classroom.student.andresen.mx"},{"url":"http://studying.project.music.english.writing.yourplaceforskincare.com","category":"securly","host":"studying.project.music.english.writing.yourplaceforskincare.com"},{"url":"http://vocabulary.algebra.english.writing.science.magazinezeta.com","category":"securly","host":"vocabulary.algebra.english.writing.science.magazinezeta.com"},{"url":"http://history.math.physics.campus.writing.bmvl.ru","category":"securly","host":"history.math.physics.campus.writing.bmvl.ru"},{"url":"http://studying.geography.classroom.physics.english.elsultan.ar","category":"securly","host":"studying.geography.classroom.physics.english.elsultan.ar"},{"url":"http://classroom.project.music.math.physics.nhscisco.com","category":"securly","host":"classroom.project.music.math.physics.nhscisco.com"},{"url":"http://vocabulary.lecture.writing.reading.learning.cbcsystems.co.uk","category":"securly","host":"vocabulary.lecture.writing.reading.learning.cbcsystems.co.uk"},{"url":"http://geometry.art.reading.math.assignment.edbtraining.com.au","category":"securly","host":"geometry.art.reading.math.assignment.edbtraining.com.au"},{"url":"http://history.algebra.science.classroom.campus.recruitment7.com","category":"securly","host":"history.algebra.science.classroom.campus.recruitment7.com"},{"url":"http://algebra.geometry.campus.reading.calculus.catril.com","category":"securly","host":"algebra.geometry.campus.reading.calculus.catril.com"},{"url":"http://student.teacher.lecture.art.history.servimont.cl","category":"securly","host":"student.teacher.lecture.art.history.servimont.cl"},{"url":"http://seminar.student.computer.history.library.adoubleu.de","category":"securly","host":"seminar.student.computer.history.library.adoubleu.de"},{"url":"http://lecture.grammar.math.computer.engineering.ishevchenko.net","category":"securly","host":"lecture.grammar.math.computer.engineering.ishevchenko.net"},{"url":"http://lecture.math.seminar.literature.student.opensrc.mx","category":"securly","host":"lecture.math.seminar.literature.student.opensrc.mx"},{"url":"http://computer.student.library.calculus.grammar.servimont.cl","category":"securly","host":"computer.student.library.calculus.grammar.servimont.cl"},{"url":"http://technology.vocabulary.campus.geometry.music.catril.com","category":"securly","host":"technology.vocabulary.campus.geometry.music.catril.com"},{"url":"http://engineering.math.campus.drama.lecture.opensrc.mx","category":"securly","host":"engineering.math.campus.drama.lecture.opensrc.mx"},{"url":"http://history.seminar.library.art.lecture.recruitment7.com","category":"securly","host":"history.seminar.library.art.lecture.recruitment7.com"},{"url":"http://english.calculus.computer.art.reading.adoubleu.de","category":"securly","host":"english.calculus.computer.art.reading.adoubleu.de"},{"url":"http://vocabulary.english.classroom.algebra.calculus.ishevchenko.net","category":"securly","host":"vocabulary.english.classroom.algebra.calculus.ishevchenko.net"},{"url":"http://seminar.drama.computer.assignment.programming.servimont.cl","category":"securly","host":"seminar.drama.computer.assignment.programming.servimont.cl"},{"url":"http://library.project.assignment.engineering.biology.catril.com","category":"securly","host":"library.project.assignment.engineering.biology.catril.com"},{"url":"http://library.art.programming.project.reading.recruitment7.com","category":"securly","host":"library.art.programming.project.reading.recruitment7.com"},{"url":"http://reading.technology.physics.english.project.adoubleu.de","category":"securly","host":"reading.technology.physics.english.project.adoubleu.de"},{"url":"http://seminar.technology.geography.english.chemistry.ishevchenko.net","category":"securly","host":"seminar.technology.geography.english.chemistry.ishevchenko.net"},{"url":"http://math.computer.classroom.calculus.reading.opensrc.mx","category":"securly","host":"math.computer.classroom.calculus.reading.opensrc.mx"},{"url":"http://vocabulary.engineering.classroom.lecture.science.servimont.cl","category":"securly","host":"vocabulary.engineering.classroom.lecture.science.servimont.cl"},{"url":"http://reading.library.grammar.assignment.classroom.catril.com","category":"securly","host":"reading.library.grammar.assignment.classroom.catril.com"},{"url":"http://programming.studying.student.music.calculus.adoubleu.de","category":"securly","host":"programming.studying.student.music.calculus.adoubleu.de"},{"url":"http://lecture.grammar.biology.seminar.homework.recruitment7.com","category":"securly","host":"lecture.grammar.biology.seminar.homework.recruitment7.com"},{"url":"http://geometry.calculus.vocabulary.physics.project.ishevchenko.net","category":"securly","host":"geometry.calculus.vocabulary.physics.project.ishevchenko.net"},{"url":"http://reading.vocabulary.english.history.technology.opensrc.mx","category":"securly","host":"reading.vocabulary.english.history.technology.opensrc.mx"},{"url":"http://library.teacher.biology.seminar.reading.catril.com","category":"securly","host":"library.teacher.biology.seminar.reading.catril.com"},{"url":"http://physics.drama.history.lecture.campus.adoubleu.de","category":"securly","host":"physics.drama.history.lecture.campus.adoubleu.de"},{"url":"http://art.physics.math.calculus.drama.servimont.cl","category":"securly","host":"art.physics.math.calculus.drama.servimont.cl"},{"url":"http://drama.technology.geography.engineering.geometry.recruitment7.com","category":"securly","host":"drama.technology.geography.engineering.geometry.recruitment7.com"},{"url":"http://library.chemistry.english.assignment.science.ishevchenko.net","category":"securly","host":"library.chemistry.english.assignment.science.ishevchenko.net"},{"url":"http://library.chemistry.classroom.student.vocabulary.opensrc.mx","category":"securly","host":"library.chemistry.classroom.student.vocabulary.opensrc.mx"},{"url":"http://programming.reading.campus.art.history.dstemp.com.ar","category":"senso","host":"programming.reading.campus.art.history.dstemp.com.ar"},{"url":"http://studying.homework.drama.physics.writing.dev-mentor.com","category":"senso","host":"studying.homework.drama.physics.writing.dev-mentor.com"},{"url":"http://drama.history.biology.physics.engineering.sidestreetempire.de","category":"senso","host":"drama.history.biology.physics.engineering.sidestreetempire.de"},{"url":"http://programming.literature.classroom.project.teacher.sangerman-fruits.com","category":"senso","host":"programming.literature.classroom.project.teacher.sangerman-fruits.com"},{"url":"http://student.assignment.music.math.drama.tiffanyd.com","category":"senso","host":"student.assignment.music.math.drama.tiffanyd.com"},{"url":"http://teacher.biology.geography.learning.history.shockwaver.it","category":"senso","host":"teacher.biology.geography.learning.history.shockwaver.it"},{"url":"http://vocabulary.music.physics.algebra.engineering.mybbdev.com","category":"senso","host":"vocabulary.music.physics.algebra.engineering.mybbdev.com"},{"url":"http://geometry.science.reading.homework.english.monkeywerks.net","category":"senso","host":"geometry.science.reading.homework.english.monkeywerks.net"},{"url":"http://english.art.technology.drama.programming.posmax.co","category":"senso","host":"english.art.technology.drama.programming.posmax.co"},{"url":"http://english.drama.learning.algebra.programming.bendinelli.com.ar","category":"senso","host":"english.drama.learning.algebra.programming.bendinelli.com.ar"},{"url":"http://assignment.learning.physics.lecture.grammar.proteinasbaypas.com.ar","category":"senso","host":"assignment.learning.physics.lecture.grammar.proteinasbaypas.com.ar"},{"url":"http://drama.english.music.biology.calculus.expertsystems.hk","category":"senso","host":"drama.english.music.biology.calculus.expertsystems.hk"},{"url":"http://geometry.studying.classroom.homework.engineering.keitson.com.br","category":"senso","host":"geometry.studying.classroom.homework.engineering.keitson.com.br"},{"url":"http://seminar.grammar.geometry.geography.computer.kutique.web.id","category":"senso","host":"seminar.grammar.geometry.geography.computer.kutique.web.id"},{"url":"http://project.science.geometry.student.physics.qoeat.com","category":"senso","host":"project.science.geometry.student.physics.qoeat.com"},{"url":"http://math.project.physics.homework.art.fiel.ar","category":"senso","host":"math.project.physics.homework.art.fiel.ar"},{"url":"http://music.classroom.math.english.library.proteinasbaypas.com.ar","category":"senso","host":"music.classroom.math.english.library.proteinasbaypas.com.ar"},{"url":"http://art.vocabulary.biology.classroom.physics.expertsystems.hk","category":"senso","host":"art.vocabulary.biology.classroom.physics.expertsystems.hk"},{"url":"http://seminar.studying.homework.drama.chemistry.kutique.web.id","category":"senso","host":"seminar.studying.homework.drama.chemistry.kutique.web.id"},{"url":"http://literature.lecture.science.project.algebra.fiel.ar","category":"senso","host":"literature.lecture.science.project.algebra.fiel.ar"},{"url":"http://science.geometry.technology.calculus.english.qoeat.com","category":"senso","host":"science.geometry.technology.calculus.english.qoeat.com"},{"url":"http://seminar.campus.library.science.lecture.keitson.com.br","category":"senso","host":"seminar.campus.library.science.lecture.keitson.com.br"},{"url":"http://student.music.science.literature.computer.proteinasbaypas.com.ar","category":"senso","host":"student.music.science.literature.computer.proteinasbaypas.com.ar"},{"url":"http://drama.teacher.literature.biology.history.expertsystems.hk","category":"senso","host":"drama.teacher.literature.biology.history.expertsystems.hk"},{"url":"http://seminar.history.learning.music.lecture.kutique.web.id","category":"senso","host":"seminar.history.learning.music.lecture.kutique.web.id"},{"url":"http://campus.math.writing.studying.grammar.fiel.ar","category":"senso","host":"campus.math.writing.studying.grammar.fiel.ar"},{"url":"http://studying.seminar.physics.learning.history.keitson.com.br","category":"senso","host":"studying.seminar.physics.learning.history.keitson.com.br"},{"url":"http://project.technology.music.algebra.engineering.qoeat.com","category":"senso","host":"project.technology.music.algebra.engineering.qoeat.com"},{"url":"http://writing.history.drama.biology.campus.proteinasbaypas.com.ar","category":"senso","host":"writing.history.drama.biology.campus.proteinasbaypas.com.ar"},{"url":"http://literature.biology.geography.homework.technology.expertsystems.hk","category":"senso","host":"literature.biology.geography.homework.technology.expertsystems.hk"},{"url":"http://seminar.technology.homework.algebra.library.kutique.web.id","category":"senso","host":"seminar.technology.homework.algebra.library.kutique.web.id"},{"url":"http://vocabulary.writing.classroom.campus.music.fiel.ar","category":"senso","host":"vocabulary.writing.classroom.campus.music.fiel.ar"},{"url":"http://learning.math.student.assignment.music.qoeat.com","category":"senso","host":"learning.math.student.assignment.music.qoeat.com"},{"url":"http://teacher.algebra.history.programming.engineering.keitson.com.br","category":"senso","host":"teacher.algebra.history.programming.engineering.keitson.com.br"},{"url":"http://student.project.literature.reading.drama.proteinasbaypas.com.ar","category":"senso","host":"student.project.literature.reading.drama.proteinasbaypas.com.ar"},{"url":"http://seminar.studying.biology.programming.lecture.expertsystems.hk","category":"senso","host":"seminar.studying.biology.programming.lecture.expertsystems.hk"},{"url":"http://math.algebra.writing.biology.music.fiel.ar","category":"senso","host":"math.algebra.writing.biology.music.fiel.ar"},{"url":"http://music.literature.art.lecture.math.qoeat.com","category":"senso","host":"music.literature.art.lecture.math.qoeat.com"},{"url":"http://geometry.drama.english.homework.learning.keitson.com.br","category":"senso","host":"geometry.drama.english.homework.learning.keitson.com.br"},{"url":"http://lecture.physics.science.grammar.project.kutique.web.id","category":"senso","host":"lecture.physics.science.grammar.project.kutique.web.id"},{"url":"http://drama.chemistry.math.algebra.science.yavner.ca","category":"senso","host":"drama.chemistry.math.algebra.science.yavner.ca"},{"url":"http://engineering.assignment.music.classroom.teacher.feketedominik.hu","category":"senso","host":"engineering.assignment.music.classroom.teacher.feketedominik.hu"},{"url":"http://project.biology.math.technology.learning.pjsfeed.com","category":"senso","host":"project.biology.math.technology.learning.pjsfeed.com"},{"url":"http://geometry.teacher.learning.lecture.art.patrol-x.com","category":"senso","host":"geometry.teacher.learning.lecture.art.patrol-x.com"},{"url":"http://science.programming.teacher.chemistry.music.goonehk.com","category":"senso","host":"science.programming.teacher.chemistry.music.goonehk.com"},{"url":"http://reading.campus.drama.homework.project.9ibee.com","category":"senso","host":"reading.campus.drama.homework.project.9ibee.com"},{"url":"http://math.science.history.writing.teacher.c-r-auto.ru","category":"senso","host":"math.science.history.writing.teacher.c-r-auto.ru"},{"url":"http://lecture.english.physics.writing.engineering.feketedominik.hu","category":"senso","host":"lecture.english.physics.writing.engineering.feketedominik.hu"},{"url":"http://campus.studying.learning.art.geography.autoelektronika.one.pl","category":"senso","host":"campus.studying.learning.art.geography.autoelektronika.one.pl"},{"url":"http://music.classroom.math.studying.computer.segurosdepersonas.cl","category":"senso","host":"music.classroom.math.studying.computer.segurosdepersonas.cl"},{"url":"http://classroom.geometry.literature.art.studying.gutenschwager.us","category":"senso","host":"classroom.geometry.literature.art.studying.gutenschwager.us"},{"url":"http://writing.chemistry.grammar.literature.art.help-ozon.ru","category":"senso","host":"writing.chemistry.grammar.literature.art.help-ozon.ru"},{"url":"http://seminar.programming.vocabulary.math.engineering.lupusmateria.com","category":"senso","host":"seminar.programming.vocabulary.math.engineering.lupusmateria.com"},{"url":"http://homework.physics.lecture.science.teacher.macgyver.cf","category":"senso","host":"homework.physics.lecture.science.teacher.macgyver.cf"},{"url":"http://physics.campus.history.project.classroom.crystaldev.cl","category":"senso","host":"physics.campus.history.project.classroom.crystaldev.cl"},{"url":"http://reading.writing.drama.history.math.jorgelisboaantunes.com.br","category":"senso","host":"reading.writing.drama.history.math.jorgelisboaantunes.com.br"},{"url":"http://technology.math.lecture.homework.literature.chasingsimplicity.co.uk","category":"senso","host":"technology.math.lecture.homework.literature.chasingsimplicity.co.uk"},{"url":"http://art.physics.reading.engineering.geometry.tolosabahia.ar","category":"senso","host":"art.physics.reading.engineering.geometry.tolosabahia.ar"},{"url":"http://student.computer.science.homework.chemistry.tech.net.za","category":"senso","host":"student.computer.science.homework.chemistry.tech.net.za"},{"url":"http://physics.drama.student.algebra.geography.glamourfreaks.com","category":"senso","host":"physics.drama.student.algebra.geography.glamourfreaks.com"},{"url":"http://literature.learning.vocabulary.art.library.gazonnatural.ro","category":"senso","host":"literature.learning.vocabulary.art.library.gazonnatural.ro"},{"url":"http://biology.literature.teacher.geometry.calculus.cavemanstoys.com","category":"senso","host":"biology.literature.teacher.geometry.calculus.cavemanstoys.com"},{"url":"http://art.learning.seminar.literature.physics.bhimupadhyaya.com.np","category":"senso","host":"art.learning.seminar.literature.physics.bhimupadhyaya.com.np"},{"url":"http://music.studying.computer.math.campus.elianum.pl","category":"senso","host":"music.studying.computer.math.campus.elianum.pl"},{"url":"http://vocabulary.art.homework.assignment.algebra.royalretreatkolkata.com","category":"senso","host":"vocabulary.art.homework.assignment.algebra.royalretreatkolkata.com"},{"url":"http://teacher.science.drama.library.assignment.casasintorrox.com","category":"senso","host":"teacher.science.drama.library.assignment.casasintorrox.com"},{"url":"http://history.music.teacher.literature.geography.theuncorkedcellar.com","category":"senso","host":"history.music.teacher.literature.geography.theuncorkedcellar.com"},{"url":"http://chemistry.student.literature.math.library.losarcos.us","category":"senso","host":"chemistry.student.literature.math.library.losarcos.us"},{"url":"http://computer.algebra.music.library.writing.chemphysics.ru","category":"senso","host":"computer.algebra.music.library.writing.chemphysics.ru"},{"url":"http://lecture.algebra.programming.chemistry.seminar.shalomnissi.com","category":"senso","host":"lecture.algebra.programming.chemistry.seminar.shalomnissi.com"},{"url":"http://project.calculus.vocabulary.teacher.chemistry.kwarcabagam.org","category":"senso","host":"project.calculus.vocabulary.teacher.chemistry.kwarcabagam.org"},{"url":"http://geometry.biology.geography.calculus.campus.remax-fransiza.sk","category":"senso","host":"geometry.biology.geography.calculus.campus.remax-fransiza.sk"},{"url":"http://calculus.writing.library.engineering.science.liquidips.net","category":"senso","host":"calculus.writing.library.engineering.science.liquidips.net"},{"url":"http://algebra.project.learning.writing.physics.denkverbot.com","category":"senso","host":"algebra.project.learning.writing.physics.denkverbot.com"},{"url":"http://programming.physics.project.lecture.grammar.a74.cl","category":"senso","host":"programming.physics.project.lecture.grammar.a74.cl"},{"url":"http://grammar.music.computer.writing.student.joaogrillo.com","category":"senso","host":"grammar.music.computer.writing.student.joaogrillo.com"},{"url":"http://reading.geography.vocabulary.art.science.remax-fransiza.sk","category":"senso","host":"reading.geography.vocabulary.art.science.remax-fransiza.sk"},{"url":"http://history.drama.teacher.writing.programming.scottjstewart.com","category":"senso","host":"history.drama.teacher.writing.programming.scottjstewart.com"},{"url":"http://teacher.english.drama.seminar.geometry.meth.cat","category":"senso","host":"teacher.english.drama.seminar.geometry.meth.cat"},{"url":"http://engineering.learning.studying.art.assignment.teubel.me","category":"senso","host":"engineering.learning.studying.art.assignment.teubel.me"}];
+const CATS = ["aristotle","blocksi_ai","blocksi","cisco","contentkeeper","dnsfilter","fortiguard","gaggle","goguardian","iboss","lightspeed","linewize","palo","securly","senso"];
 
 const $ = (id) => document.getElementById(id);
-const tbody = $('resultsBody');
+let results = FLAT.map(f => ({ ...f, status: 'pending', detail: '', time: '' }));
+let activeCat = 'all';
+let query = '';
+let cycleOrder = [];
+let cyclePos = 0;
+let lastHost = '';
+let isTesting = false;
 
-// Settings
-let settings = {
-  cycleMode: true,
-  onlyOk: true,
-  autoTest: false,
-  order: 'original'
-};
-
-// Load settings from localStorage
-function loadSettings() {
-  const saved = localStorage.getItem('mugen-test-settings');
-  if (saved) {
-    try { settings = { ...settings, ...JSON.parse(saved) }; } catch {}
-  }
-  // Apply to UI
-  $('settingCycleMode').checked = settings.cycleMode;
-  $('settingOnlyOk').checked = settings.onlyOk;
-  $('settingAutoTest').checked = settings.autoTest;
-  $('settingOrder').value = settings.order;
-}
-
-function saveSettings() {
-  settings.cycleMode = $('settingCycleMode').checked;
-  settings.onlyOk = $('settingOnlyOk').checked;
-  settings.autoTest = $('settingAutoTest').checked;
-  settings.order = $('settingOrder').value;
-  localStorage.setItem('mugen-test-settings', JSON.stringify(settings));
-  rebuildCycleOrder();
-  renderTable();
-  updateCycleUI();
-}
-
-// Build the cycling order based on settings
-function rebuildCycleOrder() {
-  let indices = urls.map((_, i) => i);
-
-  // Apply ordering
-  switch (settings.order) {
-    case 'status':
-      indices.sort((a, b) => {
-        const sa = results[a]?.status || 'pending';
-        const sb = results[b]?.status || 'pending';
-        const order = { ok: 0, pending: 1, blocked: 2, fail: 3 };
-        return (order[sa] || 99) - (order[sb] || 99);
-      });
-      break;
-    case 'domain':
-      indices.sort((a, b) => {
-        try {
-          const da = new URL(urls[a]).hostname;
-          const db = new URL(urls[b]).hostname;
-          return da.localeCompare(db);
-        } catch { return 0; }
-      });
-      break;
-    default:
-      // original order - keep as is
-      break;
-  }
-
-  // Filter if only OK
-  if (settings.onlyOk) {
-    indices = indices.filter(i => results[i]?.status === 'ok');
-  }
-
-  cycleOrder = indices;
-
-  // Clamp currentIndex
-  if (currentIndex >= cycleOrder.length && cycleOrder.length > 0) {
-    currentIndex = 0;
-  }
-}
-
-function renderTable() {
-  const filter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
-  tbody.innerHTML = '';
-
-  // Determine display order
-  let displayIndices = cycleOrder.length > 0 && settings.cycleMode ? cycleOrder : urls.map((_, i) => i);
-
-  displayIndices.forEach((urlIdx, displayIdx) => {
-    const r = results[urlIdx];
-    if (!r) return;
-    if (filter !== 'all' && r.status !== filter) return;
-
-    const tr = document.createElement('tr');
-    if (settings.cycleMode && cycleOrder.length > 0 && displayIdx === currentIndex && cycleOrder[currentIndex] === urlIdx) {
-      tr.classList.add('cycled', 'cycle-active-row');
+/* ---------- persistence ---------- */
+function save(){ try{ localStorage.setItem('mugen-portal', JSON.stringify({activeCat, query,
+  results: results.map(r => ({url:r.url,status:r.status,detail:r.detail,time:r.time})) })); }catch{} }
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem('mugen-portal')||'null');
+    if(!s) return;
+    if(s.activeCat) activeCat = s.activeCat;
+    if(typeof s.query==='string') query = s.query;
+    if(Array.isArray(s.results)){
+      const m = new Map(s.results.map(r=>[r.url,r]));
+      results = results.map(r => { const o=m.get(r.url); return o ? {...r,...o} : r; });
     }
-
-    const originalNum = urlIdx + 1;
-    const displayNum = displayIdx + 1;
-
-    tr.innerHTML = `
-      <td>${displayNum}${settings.cycleMode && cycleOrder.length > 0 ? ` <span style="color:#666;font-size:11px">(#${originalNum})</span>` : ''}</td>
-      <td class="url-cell"><a href="${r.url}" target="_blank" rel="noopener">${r.url}</a></td>
-      <td><span class="status ${r.status}">${r.status.toUpperCase()}</span></td>
-      <td class="details">${r.details || ''}</td>
-      <td class="details">${r.time || ''}</td>
-    `;
-    tbody.appendChild(tr);
-  });
-  updateStats();
-  updateCycleUI();
+  }catch{}
 }
 
-function updateStats() {
-  const total = results.length;
-  const ok = results.filter(r => r.status === 'ok').length;
-  const fail = results.filter(r => r.status === 'fail').length;
-  const blocked = results.filter(r => r.status === 'blocked').length;
-  const pending = results.filter(r => r.status === 'pending').length;
-  $('statTotal').textContent = `Total: ${total}`;
-  $('statOk').textContent = `OK: ${ok}`;
-  $('statFail').textContent = `Failed: ${fail}`;
-  $('statBlocked').textContent = `Blocked: ${blocked}`;
-  $('statPending').textContent = `Pending: ${pending}`;
-  $('progressFill').style.width = total ? `${(total / urls.length) * 100}%` : '0%';
-  $('btnTestPending').disabled = pending === 0;
-  $('btnTestFailed').disabled = (fail + blocked) === 0;
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg){
+  const el = $('toast'); el.innerHTML = msg; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(()=>el.classList.remove('show'), 2600);
 }
 
-function updateCycleUI() {
-  const cycleable = cycleOrder.length;
-  const hasResults = results.length > 0;
-  const hasCycleable = cycleable > 0;
-
-  $('btnCycleNext').disabled = !hasCycleable;
-  $('btnOpenAllOk').disabled = results.filter(r => r.status === 'ok').length === 0;
-  $('btnResetCycle').disabled = !hasCycleable;
-  $('btnShuffleCycle').disabled = !hasCycleable;
-
-  if (hasCycleable) {
-    $('currentIndex').textContent = currentIndex + 1;
-    $('totalCycleable').textContent = cycleable;
-
-    const nextIdx = cycleOrder[currentIndex];
-    const nextUrl = urls[nextIdx];
-    try {
-      const hostname = new URL(nextUrl).hostname;
-      $('nextUrl').textContent = hostname;
-    } catch {
-      $('nextUrl').textContent = nextUrl;
+/* ---------- derived ---------- */
+function filtered(){
+  return results.filter(r => {
+    if(activeCat !== 'all' && r.category !== activeCat) return false;
+    if(query){
+      const q = query.toLowerCase();
+      if(!(r.host.toLowerCase().includes(q) || r.url.toLowerCase().includes(q) || r.category.includes(q))) return false;
     }
-
-    $('currentIndicator').classList.remove('hidden');
-  } else {
-    $('currentIndex').textContent = '-';
-    $('totalCycleable').textContent = '-';
-    $('nextUrl').textContent = '-';
-    $('currentIndicator').classList.add('hidden');
-  }
-
-  $('cycleBtnText').textContent = settings.cycleMode ? 'Open Next Link' : 'Open Current Link';
-}
-
-function getStatusFromError(err) {
-  const msg = err?.message || '';
-  if (msg.includes('403') || msg.includes('Forbidden') || msg.includes('AccessDenied')) return 'blocked';
-  if (msg.includes('404') || msg.includes('Not Found')) return 'fail';
-  if (msg.includes('Failed to fetch') || msg.includes('network') || msg.includes('CORS')) return 'blocked';
-  return 'fail';
-}
-
-async function testUrl(url, index) {
-  const start = performance.now();
-  try {
-    let res = await fetch(url, { method: 'HEAD', mode: 'cors', cache: 'no-cache' });
-    if (res.ok || res.status === 405) {
-      if (res.status === 405) {
-        res = await fetch(url, { method: 'GET', mode: 'cors', cache: 'no-cache' });
-      }
-      if (res.ok) return { status: 'ok', details: `${res.status} ${res.statusText}`, time: `${(performance.now() - start).toFixed(0)}ms` };
-      return { status: 'fail', details: `${res.status} ${res.statusText}`, time: `${(performance.now() - start).toFixed(0)}ms` };
-    }
-    if (res.status === 403 || res.status === 401) return { status: 'blocked', details: `${res.status} Forbidden`, time: `${(performance.now() - start).toFixed(0)}ms` };
-    return { status: 'fail', details: `${res.status} ${res.statusText}`, time: `${(performance.now() - start).toFixed(0)}ms` };
-  } catch (err) {
-    return { status: getStatusFromError(err), details: err.message, time: `${(performance.now() - start).toFixed(0)}ms` };
-  }
-}
-
-async function runTests(urlsToTest) {
-  if (isTesting) return;
-  isTesting = true;
-  $('btnTestAll').disabled = true;
-  $('btnTestPending').disabled = true;
-  $('btnTestFailed').disabled = true;
-
-  for (const url of urlsToTest) {
-    if (!isTesting) break;
-    const idx = urls.indexOf(url);
-    const existing = results[idx];
-    if (existing) {
-      existing.status = 'pending';
-      existing.details = 'Testing...';
-      existing.time = '';
-      renderTable();
-    }
-    const result = await testUrl(url, idx);
-    results[idx] = { url, ...result, index: idx };
-    renderTable();
-  }
-
-  isTesting = false;
-  $('btnTestAll').disabled = false;
-  updateStats();
-  updateCycleUI();
-}
-
-// Cycle Functions
-function openNextLink() {
-  if (cycleOrder.length === 0) return;
-
-  const urlIdx = cycleOrder[currentIndex];
-  const url = urls[urlIdx];
-
-  // Open in new tab
-  window.open(url, '_blank', 'noopener,noreferrer');
-
-  // Cycle: push current to bottom if cycle mode enabled
-  if (settings.cycleMode) {
-    cycleOrder.push(cycleOrder.splice(currentIndex, 1)[0]);
-    // currentIndex stays the same (now points to next item)
-    if (currentIndex >= cycleOrder.length) currentIndex = 0;
-  } else {
-    // Just move to next
-    currentIndex = (currentIndex + 1) % cycleOrder.length;
-  }
-
-  renderTable();
-  updateCycleUI();
-
-  // Scroll to current row
-  const rows = tbody.querySelectorAll('tr');
-  if (rows[currentIndex]) {
-    rows[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-}
-
-function openAllOkLinks() {
-  const okIndices = results
-    .map((r, i) => r.status === 'ok' ? i : -1)
-    .filter(i => i !== -1);
-
-  okIndices.forEach((idx, i) => {
-    // Stagger openings slightly to avoid popup blocker
-    setTimeout(() => window.open(urls[idx], '_blank', 'noopener,noreferrer'), i * 100);
+    return true;
   });
 }
-
-function resetCycleOrder() {
-  currentIndex = 0;
-  rebuildCycleOrder();
-  renderTable();
-  updateCycleUI();
+function counts(){
+  const c = {ok:0,fail:0,blocked:0,pending:0};
+  for(const r of results) c[r.status] = (c[r.status]||0)+1;
+  return c;
 }
 
-function shuffleCycleOrder() {
-  // Fisher-Yates shuffle
-  for (let i = cycleOrder.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [cycleOrder[i], cycleOrder[j]] = [cycleOrder[j], cycleOrder[i]];
-  }
-  currentIndex = 0;
-  renderTable();
-  updateCycleUI();
-}
-
-function initTable() {
-  tbody.innerHTML = '';
-  urls.forEach((url, i) => {
-    results[i] = { url, status: 'pending', details: 'Not tested', time: '' };
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${i + 1}</td><td class="url-cell"><a href="${url}" target="_blank" rel="noopener">${url}</a></td><td><span class="status pending">PENDING</span></td><td class="details">Not tested</td><td></td>`;
-    tbody.appendChild(tr);
-  });
-  updateStats();
-  rebuildCycleOrder();
-  updateCycleUI();
-}
-
-// Event Listeners
-$('btnTestAll').onclick = () => runTests(urls);
-$('btnTestPending').onclick = () => runTests(urls.filter((_, i) => results[i]?.status === 'pending'));
-$('btnTestFailed').onclick = () => runTests(urls.filter((_, i) => results[i]?.status === 'fail' || results[i]?.status === 'blocked'));
-$('btnClear').onclick = () => {
-  results = [];
-  currentIndex = 0;
-  initTable();
-};
-$('btnExport').onclick = () => {
-  const data = results.map(r => `${r.url}\t${r.status}\t${r.details}\t${r.time}`).join('\n');
-  navigator.clipboard.writeText(`URL\tStatus\tDetails\tTime\n${data}`).then(() => alert('Copied to clipboard!'));
-};
-
-$('btnCycleNext').onclick = openNextLink;
-$('btnOpenAllOk').onclick = openAllOkLinks;
-$('btnResetCycle').onclick = resetCycleOrder;
-$('btnShuffleCycle').onclick = shuffleCycleOrder;
-
-// Settings listeners
-['settingCycleMode', 'settingOnlyOk', 'settingAutoTest', 'settingOrder'].forEach(id => {
-  const el = $(id);
-  if (el.tagName === 'SELECT') {
-    el.onchange = saveSettings;
-  } else {
-    el.onchange = saveSettings;
-  }
-});
-
-// Filter buttons
-document.querySelectorAll('.filter-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderTable();
+/* ---------- render ---------- */
+function renderChips(){
+  const box = $('chips'); box.innerHTML='';
+  const countsByCat = {};
+  for(const r of results){ countsByCat[r.category]=(countsByCat[r.category]||0)+1; }
+  const mk = (val,label,n) => {
+    const d = document.createElement('div');
+    d.className = 'chip' + (activeCat===val?' active':'');
+    d.innerHTML = label + (n!=null? ' <span class="c">'+n+'</span>':'');
+    d.onclick = () => { activeCat = val; render(); save(); };
+    box.appendChild(d);
   };
-});
-
-// Keyboard shortcuts
-document.addEventListener('keydown', (e) => {
-  // Ignore if typing in input
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-
-  if (e.code === 'Space' || e.code === 'Enter') {
-    e.preventDefault();
-    if (e.shiftKey) {
-      openAllOkLinks();
-    } else {
-      openNextLink();
-    }
-  } else if (e.code === 'KeyR') {
-    resetCycleOrder();
-  } else if (e.code === 'KeyS') {
-    shuffleCycleOrder();
-  } else if (e.code === 'KeyT') {
-    if (!isTesting) runTests(urls);
-  }
-});
-
-// Initialize
-loadSettings();
-initTable();
-
-// Auto-test if enabled
-if (settings.autoTest) {
-  setTimeout(() => runTests(urls), 500);
+  mk('all','All', results.length);
+  for(const c of CATS){ mk(c, c, countsByCat[c]||0); }
 }
-  </script>
+
+function render(){
+  renderChips();
+  const rows = filtered();
+  const tb = $('tbody'); tb.innerHTML='';
+  const c = counts();
+  $('sTotal').textContent = results.length;
+  $('sOk').textContent = c.ok; $('sFail').textContent = c.fail;
+  $('sBlocked').textContent = c.blocked; $('sPending').textContent = c.pending;
+  $('progressFill').style.width = (results.filter(r=>r.status!=='pending').length/results.length*100)+'%';
+  $('btnTestPending').disabled = c.pending===0 || isTesting;
+  $('btnTestFailed').disabled = (c.fail+c.blocked)===0 || isTesting;
+  $('btnOpenOk').disabled = c.ok===0;
+  $('btnTestAll').disabled = isTesting;
+  $('topCount').textContent = results.length + ' links';
+  $('search').value = query;
+
+  if(rows.length===0){ $('empty').style.display='block'; return; }
+  $('empty').style.display='none';
+
+  const frag = document.createDocumentFragment();
+  rows.forEach((r) => {
+    const globalIdx = results.indexOf(r);
+    const tr = document.createElement('tr');
+    if(globalIdx === cycleOrder[cyclePos]) tr.className='active-row';
+    tr.innerHTML =
+      '<td class="idx">'+(globalIdx+1)+'</td>'+
+      '<td class="host"><a href="'+r.url+'" target="_blank" rel="noopener">'+r.host+'</a></td>'+
+      '<td><span class="cat">'+r.category+'</span></td>'+
+      '<td><span class="status '+r.status+'">'+r.status.toUpperCase()+'</span></td>'+
+      '<td class="dim">'+(r.detail||'')+'</td>'+
+      '<td class="dim">'+(r.time||'')+'</td>'+
+      '<td><button class="open-mini" data-url="'+r.url+'">Open ↗</button></td>';
+    frag.appendChild(tr);
+  });
+  tb.appendChild(frag);
+  tb.querySelectorAll('.open-mini').forEach(b=>{
+    b.onclick = () => window.open(b.dataset.url,'_blank','noopener,noreferrer');
+  });
+}
+
+/* ---------- RANDOM (hero) ---------- */
+function pickRandom(){
+  const pool = filtered();
+  if(pool.length===0){ toast('No links in current filter'); return; }
+  let choice, guard=0;
+  do {
+    choice = pool[Math.floor(Math.random()*pool.length)];
+    guard++;
+  } while(pool.length>1 && choice.host===lastHost && guard<20);
+  lastHost = choice.host;
+  const btn = $('btnRandom'); btn.classList.add('spin');
+  setTimeout(()=>btn.classList.remove('spin'),500);
+  window.open(choice.url,'_blank','noopener,noreferrer');
+  $('heroResult').innerHTML = 'Opened <b>'+choice.host+'</b> <span style="color:#8a90a8">['+choice.category+']</span>';
+  toast('Launched <b>'+choice.host+'</b>');
+}
+
+/* ---------- cycle ---------- */
+function rebuildCycle(){
+  cycleOrder = filtered().map(r=>results.indexOf(r));
+  if(cyclePos>=cycleOrder.length) cyclePos=0;
+}
+function openNext(){
+  rebuildCycle();
+  if(cycleOrder.length===0){ toast('Nothing to cycle'); return; }
+  const idx = cycleOrder[cyclePos];
+  window.open(results[idx].url,'_blank','noopener,noreferrer');
+  $('heroResult').innerHTML = 'Opened <b>'+results[idx].host+'</b> <span style="color:#8a90a8">['+results[idx].category+']</span>';
+  cyclePos = (cyclePos+1) % cycleOrder.length;
+  render();
+}
+function openAllOk(){
+  const ok = results.filter(r=>r.status==='ok' &&
+    (activeCat==='all'||r.category===activeCat) &&
+    (!query || (r.host+' '+r.url+' '+r.category).toLowerCase().includes(query.toLowerCase())));
+  ok.forEach((r,i)=> setTimeout(()=>window.open(r.url,'_blank','noopener,noreferrer'), i*120));
+  toast('Opening '+ok.length+' working links…');
+}
+
+/* ---------- testing ---------- */
+async function testOne(r){
+  const t0 = performance.now();
+  try{
+    let res = await fetch(r.url, {method:'HEAD', mode:'cors', cache:'no-cache'});
+    if(res.status===405) res = await fetch(r.url,{method:'GET',mode:'cors',cache:'no-cache'});
+    const ms = (performance.now()-t0).toFixed(0)+'ms';
+    if(res.ok) { r.status='ok'; r.detail=res.status+' '+res.statusText; r.time=ms; }
+    else if(res.status===403||res.status===401){ r.status='blocked'; r.detail=res.status+' Forbidden'; r.time=ms; }
+    else { r.status='fail'; r.detail=res.status+' '+(res.statusText||''); r.time=ms; }
+  }catch(err){
+    const m = err.message||'';
+    r.status = /Failed to fetch|network|CORS|Load failed/i.test(m) ? 'blocked':'fail';
+    r.detail = m.slice(0,60); r.time = (performance.now()-t0).toFixed(0)+'ms';
+  }
+}
+async function runTests(list){
+  if(isTesting) return;
+  isTesting = true; render();
+  for(const r of list){
+    if(!isTesting) break;
+    await testOne(r);
+    render();
+  }
+  isTesting = false;
+  render(); save();
+  const c = counts();
+  toast('Done — '+c.ok+' OK, '+c.fail+' failed, '+c.blocked+' blocked');
+}
+
+/* ---------- events ---------- */
+$('btnRandom').onclick = pickRandom;
+$('btnCycle').onclick = openNext;
+$('btnOpenOk').onclick = openAllOk;
+$('btnTestAll').onclick = () => runTests(results.slice());
+$('btnTestPending').onclick = () => runTests(results.filter(r=>r.status==='pending'));
+$('btnTestFailed').onclick = () => runTests(results.filter(r=>r.status==='fail'||r.status==='blocked'));
+$('btnClear').onclick = () => {
+  results.forEach(r=>{r.status='pending';r.detail='';r.time='';});
+  cyclePos=0; lastHost=''; render(); save(); toast('Reset');
+};
+$('search').oninput = (e) => { query = e.target.value; render(); save(); };
+
+document.addEventListener('keydown', (e)=>{
+  const tag = e.target.tagName;
+  if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA') return;
+  if(e.code==='Space'){ e.preventDefault(); pickRandom(); }
+  else if(e.code==='Enter'){ e.preventDefault(); openNext(); }
+  else if(e.code==='KeyT'){ if(!isTesting) runTests(results.slice()); }
+  else if(e.code==='KeyS'){ /* shuffle view order */ const a=filtered(); a.forEach(r=>{r._r=Math.random();}); a.sort((x,y)=>x._r-y._r); render(); }
+  else if(e.code==='Slash'){ e.preventDefault(); $('search').focus(); }
+});
+
+/* ---------- init ---------- */
+load();
+render();
+</script>
 </body>
 </html>
